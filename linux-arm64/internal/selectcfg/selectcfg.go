@@ -20,7 +20,7 @@ func Resolve(root, name string, spec catalog.Spec) (string, error) {
 	rel := ""
 	switch name {
 	case "go":
-		dir = "go126"
+		dir = "go127"
 	case "jdk":
 		dir = "jdk21"
 	case "llvm22":

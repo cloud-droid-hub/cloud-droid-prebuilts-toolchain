@@ -203,7 +203,7 @@ func newTestRoot(t *testing.T) (string, string) {
 	if err := os.Chmod(base, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	work := []byte("// cloud-droid-hub\n\ngo 1.26.0\n")
+	work := []byte("// cloud-droid-hub\n\ngo 1.27.0\n")
 	if err := os.WriteFile(filepath.Join(base, "go.work"), work, 0o644); err != nil {
 		t.Fatal(err)
 	}

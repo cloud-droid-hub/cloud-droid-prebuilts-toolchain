@@ -15,7 +15,7 @@ verify <input.tar.xz> <output.tar.xz> <archive-prefix> [dest=source ...]
 
 只有归档中的`bin/clang -> clang-22`和`bin/ld.lld -> lld`可以保留符号链接类型。其它符号链接和TAR硬链接条目解析到最终普通文件；不在文件系统中创建任何链接。目录别名、越界、绝对目标、循环、缺失目标、重复路径及特殊文件均拒绝。文件系统输入必须为`nlink=1`的普通文件；输出以独占创建写入并核对不同inode。暂存和输出前检查剩余空间，保留至少50GiB。
 
-使用仓内登记Go1.26.8，通用验证的缓存与临时文件由工作根入口绑定到主仓`output/target/common/`，模块源码目录不生成工作目录，验证结束后清理自有中间目录。正式测试入口为`just test-llvm-pack`，执行登记工具链检查、单元测试和静态检查，也接入主仓`test`。单独执行模块测试：
+使用仓内登记Go 1.27.3，通用验证的缓存与临时文件由工作根入口绑定到主仓`output/target/common/`，模块源码目录不生成工作目录，验证结束后清理自有中间目录。正式测试入口为`just test-llvm-pack`，执行登记工具链检查、单元测试和静态检查，也接入主仓`test`。单独执行模块测试：
 
 ```sh
 CDH_TARGET=common ./build/cwd-go.sh auto \

@@ -16,7 +16,7 @@ llvm22-check --host <darwin-arm64|linux-arm64|linux-amd64> \
 
 正式`install.RunTo/Check`通过后，检查原生二进制架构，使用安装目录内成对的Clang/LLD编译并运行C、带异常的C++和静态库链接程序，调用LLVM归档与二进制工具，实际`dlopen` libclang。Linux的`LIBCLANG_PATH`固定为本次安装的真实`llvm22/lib/cdh`；macOS使用`llvm22/lib`与`xcrun`定位的SDK。不会运行其它宿主架构的编译器或目标程序，也不安装系统依赖。
 
-使用仓内登记Go 1.26.8构建，`TMPDIR`、`GOTMPDIR`指向组件`build/test-tmp/`，Go缓存同样置于组件`build/`。Linux amd64构建示例，工作目录为本组件根目录，`GO_BIN`必须指向登记Go：
+使用仓内登记Go 1.27.3构建，`TMPDIR`、`GOTMPDIR`指向组件`build/test-tmp/`，Go缓存同样置于组件`build/`。Linux amd64构建示例，工作目录为本组件根目录，`GO_BIN`必须指向登记Go：
 
 ```sh
 rtk proxy env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local \

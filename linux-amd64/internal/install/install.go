@@ -29,7 +29,10 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-const fenceData = "module cdh.invalid/toolchains\n\ngo 1.26.0\n"
+const (
+	fenceData = "module cdh.invalid/toolchains\n\ngo 1.27.0\n"
+	oldFence  = "module cdh.invalid/toolchains\n\ngo 1.26.0\n"
+)
 
 // Run installs missing archives and preserves verified components.
 func Run(ctx context.Context, repo, dest string, spec catalog.Spec) error {
@@ -402,7 +405,7 @@ func checkFence(ctx context.Context, root *os.File) error {
 	if closeErr != nil {
 		return fmt.Errorf("close module boundary: %w", closeErr)
 	}
-	if string(data) != fenceData {
+	if string(data) != fenceData && string(data) != oldFence {
 		return errors.New("module boundary content is invalid")
 	}
 	return nil

@@ -9,14 +9,14 @@ func TestBadCatalog(t *testing.T) {
 		Host:  "linux-amd64",
 		Ready: true,
 		Archives: []Archive{{
-			Name: "Go", Version: "1.26.8", Dir: "go126", Format: TarGzip,
+			Name: "Go", Version: "1.27.3", Dir: "go127", Format: TarGzip,
 			Prefix: "payload",
 			SHA256: "0000000000000000000000000000000000000000000000000000000000000000",
 			Parts: []Part{{
-				Path: "payload/go126/go.tar.gz.part-000", Size: 1,
+				Path: "payload/go127/go.tar.gz.part-000", Size: 1,
 				SHA256: "0000000000000000000000000000000000000000000000000000000000000000",
 			}},
-			Probes: []Probe{{Path: "bin/go", Want: []string{"go1.26.8"}, Machine: ELFAMD64}},
+			Probes: []Probe{{Path: "bin/go", Want: []string{"go1.27.3"}, Machine: ELFAMD64}},
 		}},
 	}
 	tests := []struct {

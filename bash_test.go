@@ -92,7 +92,7 @@ func TestBashCold(t *testing.T) {
 	if err != nil || string(out) != want {
 		t.Fatalf("普通源码冷启动:%v:%s:%s", err, out, log.String())
 	}
-	if _, err := os.Stat(filepath.Join(dest, "go126")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dest, "go127")); !os.IsNotExist(err) {
 		t.Fatalf("Bash冷启动展开了无关Go组件:%v", err)
 	}
 	cmd = exec.Command(filepath.Join(work, repo, "bin/cdh-toolchain"), "check", "--dest", dest, "--component", "unknown")

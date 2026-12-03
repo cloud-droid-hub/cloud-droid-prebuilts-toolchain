@@ -1,10 +1,10 @@
 # Darwin arm64工具链
 
-可选Go`1.27.3`安装到`go127/`，供MyGo界面构建使用；默认核心Go仍为`1.26.8`。安装器的`--component go127`只处理此工具链。官方原包、大小、摘要和统一命令见[仓库说明](../README.md)，分片及版本探针由`internal/catalog/go127.go`登记。
+Go统一固定为`1.27.3`，默认安装到`go127/`。官方原包、大小、摘要和统一命令见[仓库说明](../README.md)，分片及版本探针由`internal/catalog/go127.go`登记。
 
 `bash53/`提供GNU Bash `5.3.15(1)-release`，保留`feicong/bash-static`的原始Mach-O arm64字节和GNU GPLv3许可证。程序使用macOS系统运行库，归档550660字节、单卷。安装器支持`install`与`check`加`--component bash53`单独处理Bash，版本、架构和原始程序摘要由`internal/catalog/bash.go`核验。
 
-本目录由仓库唯一`main`分支维护，发布macOS arm64使用的Go 1.26.8、Temurin JDK 21.0.12.1+1、LLVM 22.1.8、裁剪后的Android NDK r29 revision 29.0.14206865、Bazel 8.5.1和Rust/Cargo 1.97.1。Rust内部LLVM为22.1.6，并包含`aarch64-linux-android`标准库。
+本目录由仓库唯一`main`分支维护，发布macOS arm64使用的Go 1.27.3、Temurin JDK 21.0.12.1+1、LLVM 22.1.8、裁剪后的Android NDK r29 revision 29.0.14206865和Rust/Cargo 1.97.1。Rust内部LLVM为22.1.6，并包含`aarch64-linux-android`标准库。
 
 JDK的`jdk21-build-v1`包为72392094字节、1卷，安装目录为`jdk21/`。完整上游包为200073404字节；保留完整运行模块与构建程序，移除`jmods/`、`man/`和`lib/src.zip`，保留JNI头文件及全部许可证。主仓`toolchains/jdk-trim/`负责固定输入、自动裁剪和字节重放核验。
 
@@ -37,7 +37,7 @@ repo="$PWD/darwin-arm64"
 dest="$PWD/output/darwin-arm64"
 "$repo/bin/cdh-toolchain" install --repo "$repo" --dest "$dest"
 "$repo/bin/cdh-toolchain" check --dest "$dest"
-"$dest/go126/bin/go" version
+"$dest/go127/bin/go" version
 "$dest/bash53/bin/bash" --version
 "$dest/jdk21/bin/java" -version
 "$dest/llvm22/bin/clang" --version
@@ -45,7 +45,6 @@ dest="$PWD/output/darwin-arm64"
 "$dest/ndk29/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang" --version
 "$dest/ndk29/toolchains/llvm/prebuilt/darwin-x86_64/bin/ld.lld" --version
 "$dest/ndk29/ndk-build" --version
-"$dest/bazel851/bin/bazel" --version
 "$dest/rust197/bin/rustc" -vV
 "$dest/rust197/bin/cargo" -V
 "$dest/rust197/bin/rustdoc" --version

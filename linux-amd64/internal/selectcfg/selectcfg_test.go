@@ -14,7 +14,7 @@ func TestResolve(t *testing.T) {
 		Host:  "linux-amd64",
 		Ready: true,
 		Archives: []catalog.Archive{
-			{Name: "Go", Dir: "go126"},
+			{Name: "Go", Dir: "go127"},
 			{Name: "JDK", Dir: "jdk21"},
 			{Name: "LLVM 22", Dir: "llvm22"},
 			{Name: "Android NDK", Dir: "ndk29"},
@@ -25,7 +25,7 @@ func TestResolve(t *testing.T) {
 		name string
 		want string
 	}{
-		{name: "go", want: filepath.Join(root, "go126")},
+		{name: "go", want: filepath.Join(root, "go127")},
 		{name: "jdk", want: filepath.Join(root, "jdk21")},
 		{name: "llvm22", want: filepath.Join(root, "llvm22")},
 		{name: "llvm22-clang", want: filepath.Join(root, "llvm22", "bin", "clang")},

@@ -126,7 +126,7 @@ func (output *notifyOut) Write(data []byte) (int, error) {
 
 func makeCLISpec(t *testing.T, size int) (catalog.Spec, string) {
 	t.Helper()
-	version := "1.26.8"
+	version := "1.27.3"
 	body := []byte("CLI Tool " + version + "\n")
 	if size > len(body) {
 		body = bytes.Repeat([]byte{'x'}, size)

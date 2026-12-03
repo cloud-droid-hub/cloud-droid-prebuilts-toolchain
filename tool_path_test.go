@@ -35,7 +35,6 @@ func TestToolPaths(t *testing.T) {
 				"go":      vars["GO_BIN"],
 				"java":    filepath.Join(vars["JAVA_HOME"], "bin", "java"),
 				"javac":   filepath.Join(vars["JAVA_HOME"], "bin", "javac"),
-				"bazel":   vars["BAZEL_BIN"],
 				"cargo":   vars["CARGO_BIN"],
 				"rustc":   vars["RUSTC"],
 				"rustdoc": vars["RUSTDOC"],

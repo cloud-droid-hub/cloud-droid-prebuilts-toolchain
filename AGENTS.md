@@ -15,13 +15,12 @@
 ## 固定工具链
 
 - Python固定为CPython`3.14.8`，取Astral`python-build-standalone`的`20261009`完整`pgo+lto`归档，三个宿主均安装到`python314/`。本仓`python-trim/`从固定摘要输入生成`python314-build-v1`归档，只移除构建对象、libpython静态副本、测试、字节码缓存和手册；解释器、运行库、标准库、pip、ensurepip、venv、头文件与完整上游许可证保持。缺失、版本或架构不符时明确失败。
-- 核心Go固定为`1.26.8`。Go`1.27.3`作为可选的`go127/`工具链供MyGo界面组件使用，三个宿主分别登记官方原包；默认安装不要求该组件，显式使用`--component go127`安装或检查，不替换`go126/`。
+- Go统一固定为`1.27.3`，三个宿主分别登记官方原包并默认安装到`go127/`，不再发布或保留`go126/`。
 - LLVM 22在macOS使用`22.1.8`，Linux使用Ubuntu 26.04的`22.1.2`。Clang与LLD必须来自同一个LLVM目录。
-- 三个宿主目录都不再发布LLVM 19；宿主与Android目标构建统一使用本仓裁剪后的LLVM 22目录，需要旧版本时从Git历史取回，不在本仓重新登记。
+- 三个宿主目录都不再发布LLVM 19与Bazel 8.5.1；宿主与Android目标构建统一使用本仓裁剪后的LLVM 22目录与Go 1.27.3，需要旧版本时从Git历史取回，不在本仓重新登记。
 - Android NDK固定为r29 revision`29.0.14206865`，NDK内Clang与LLD主版本固定为21。NDK内容只保留Android arm64目标所需的头文件、库、构建元数据、许可证与必要宿主工具。
 - Linux arm64没有Google官方宿主包时，只使用本目录LLVM 22与NDK目标sysroot、Clang 21 resource目录，不能运行其它宿主架构的NDK程序。
 - JDK固定为Temurin 21 LTS `21.0.12.1+1`，裁剪构建配置为`jdk21-build-v1`，安装目录为`jdk21/`。保留所有运行模块、原版程序、`ct.sym`、JNI头文件、配置和许可证，只移除`jmods/`、`man/`与`lib/src.zip`。本仓`jdk-trim/`从固定摘要的完整上游包或原始分片自动生成及核验归档，不使用手工删除后的目录作输入；需要JDK模块链接时另外提供完整上游包中的`jmods/`。
-- Bazel固定为`8.5.1`，三个宿主目录都从本仓归档安装对应原生程序，构建时不得在线下载或改用系统Bazel。
 - AOSP15接口生成工具固定为`android-15.0.0_r36`的AIDL与HIDL，统一安装到`aosp15/`。macOS仅保留原始通用程序的arm64部分，Linux沿用对应宿主原始字节；运行库、来源元数据和许可证随包发布。
 - 系统、HAL与源码App构建共用`sdk37/`这一套Android SDK，保持标准SDK根布局，归档为`payload/sdk37/android-sdk-37.0.0-<宿主>.tar.gz`分片。macOS arm64与Linux amd64包含Build Tools 34.0.0、35.0.0、35.0.1、36.0.0、37.0.0，Platform `android-34` r3、`android-35` r2、`android-36` r2、`android-37.0` r2，CMake 3.22.1与4.1.2；Linux arm64只含Build Tools 37.0.0与上述Platform，其它Build Tools版本与CMake没有登记的arm64来源。Platform android-36保留`optional/libbinder_ndk_cpp`头文件。内容只取Google仓库XML登记的官方zip，Linux arm64原生程序取已登记的Commit451 37.0.0原始字节；macOS只保留arm64部分，Linux amd64保持官方字节；官方zip缺少`package.xml`的包按官方仓库XML条目补齐。不含NDK，由主项目在构建时把登记`ndk29/`放进每次新建的SDK视图。组件内容变化时改用新的安装目录名，不原地替换已安装目录。
 - Rust、Cargo与Rustdoc固定为`1.97.1`，Rustc内部LLVM固定为`22.1.6`，三个宿主目录都包含`aarch64-linux-android`标准库。构建时必须从本仓`rust197/`安装，不得调用rustup联网安装、改用系统Rust或静默回退。
@@ -48,7 +47,7 @@
 
 ## 代码与测试
 
-- 组件根模块覆盖包装入口测试及`python-trim/`；三个宿主目录及`rehome/`、`arm-runtime/`、`llvm22-pack/`、`jdk-trim/`、`trim-pack/`是互相独立的Go模块，最低Go版本为1.26。生成器按已登记相对路径绑定主仓`build/work`模块的工作根接口，不依赖Git元数据。所有编程语言的自定义类、方法、函数、字段和变量名不超过16个字符，测试函数的`Test`前缀计入长度。
+- 组件根模块覆盖包装入口测试及`python-trim/`；三个宿主目录及`rehome/`、`arm-runtime/`、`llvm22-pack/`、`jdk-trim/`、`trim-pack/`是互相独立的Go模块，最低Go版本为1.27。生成器按已登记相对路径绑定主仓`build/work`模块的工作根接口，不依赖Git元数据。所有编程语言的自定义类、方法、函数、字段和变量名不超过16个字符，测试函数的`Test`前缀计入长度。
 - 先写能观察到失败的Go行为测试并实际取得红灯，再写实现。测试验证输入、输出、退出状态、文件模式、摘要和宿主架构，不读取源码文本断言实现细节。
 - Go测试经主仓`build/cwd-go.sh`绑定`TMPDIR`和`GOTMPDIR`，通用测试使用主仓`output/target/common/tmp/`，设备调用使用所属设备目标根。提交前执行三个模块的适用聚焦测试、`go vet`、`git diff --check`和适用宿主的实际安装验证。
 - 不创建`.github/workflows/`，本仓不启用GitHub Actions。

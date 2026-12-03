@@ -1,6 +1,6 @@
 # cloud-droid-prebuilts-toolchain
 
-三个宿主提供可选的Go`1.27.3`，用于Cloud Droid Studio桌面设备管理组件的MyGo构建。核心工具链仍为Go`1.26.8`。默认初始化保持核心组件集合，只有显式安装`--component go127`或构建要求该工具链的界面组件时才使用`go127/`。原包来自[Go官方发行目录](https://go.dev/dl/)，不裁剪、不改写，每包拆成两片，各片小于50,000,000字节。
+三个宿主统一固定使用Go`1.27.3`，作为默认核心Go工具链安装到`go127/`，供主仓、全部设备与组件以及Cloud Droid Studio桌面设备管理组件共用。原包来自[Go官方发行目录](https://go.dev/dl/)，不裁剪、不改写，每包拆成两片，各片小于50,000,000字节。
 
 | 宿主 | 原包 | 字节数 | SHA-256 |
 | --- | --- | --- | --- |
@@ -13,10 +13,10 @@
 ```sh
 toolchains/<host>/bin/cdh-toolchain install --repo toolchains/<host> --dest output/target/common/toolchains/<host> --component go127
 toolchains/<host>/bin/cdh-toolchain check --dest output/target/common/toolchains/<host> --component go127
-toolchains/use-prebuilt.sh path --tool go127
+toolchains/use-prebuilt.sh path --tool go
 ```
 
-首次展开核对分片与完整归档摘要；安装和检查都执行实际程序架构及`go version`探针。原包保留上游源码、标准库与许可证。`go127/`与`go126/`独立安装，缺少输入时明确报错，不调用Go自动下载。
+首次展开核对分片与完整归档摘要；安装和检查都执行实际程序架构及`go version`探针。原包保留上游源码、标准库与许可证。缺少输入时明确报错，不调用Go自动下载。
 
 三个宿主提供CPython`3.14.8`，安装到`python314/`。输入固定为Astral`python-build-standalone`的`20261009`完整`pgo+lto`归档；主仓`toolchains/python-trim/`按`python314-build-v1`生成裁剪包，移除构建对象、libpython静态副本、测试、字节码缓存和手册，保留运行库、标准库、pip、ensurepip、venv、头文件与完整上游许可证。安装器分别核对原生架构、版本、裁剪标记与关键模块实际导入，调用方不改用系统Python。
 
@@ -34,7 +34,7 @@ linux-arm64/
 linux-amd64/
 ```
 
-每个目录包含自己的安装程序、类型化归档目录、分片、许可证与测试。仓库统一版本由根目录[version.go](version.go)维护，三个宿主共同遵守根目录[AGENTS.md](AGENTS.md)。平台目录固定发布Go 1.26.8、LLVM 22、Temurin JDK 21.0.12.1+1、Android NDK r29 revision 29.0.14206865、Bazel 8.5.1和Rust/Cargo/Rustdoc 1.97.1。macOS LLVM 22为22.1.8，Linux LLVM 22为Ubuntu 26.04的22.1.2；NDK内Clang与LLD主版本为21，Rust内部LLVM为22.1.6。三个宿主目录都包含`aarch64-linux-android`标准库。
+每个目录包含自己的安装程序、类型化归档目录、分片、许可证与测试。仓库统一版本由根目录[version.go](version.go)维护，三个宿主共同遵守根目录[AGENTS.md](AGENTS.md)。平台目录固定发布Go 1.27.3、LLVM 22、Temurin JDK 21.0.12.1+1、Android NDK r29 revision 29.0.14206865和Rust/Cargo/Rustdoc 1.97.1。macOS LLVM 22为22.1.8，Linux LLVM 22为Ubuntu 26.04的22.1.2；NDK内Clang与LLD主版本为21，Rust内部LLVM为22.1.6。三个宿主目录都包含`aarch64-linux-android`标准库。
 
 只读组件的身份文件允许普通硬链接及组件内部的相对符号链接。检查固定打开后的真实普通文件，再核对登记大小与SHA-256；程序继续执行原生架构和版本探针。越出组件的链接、非普通文件和内容篡改仍失败，安装发布目标及模块边界文件保持独立校验。
 

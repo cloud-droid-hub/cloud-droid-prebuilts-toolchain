@@ -41,7 +41,7 @@ func payloadSpec(t *testing.T, dirs ...string) catalog.Spec {
 	return spec
 }
 
-func TestGo126(t *testing.T) {
+func TestGo127(t *testing.T) {
 	if runtime.GOOS != "linux" || runtime.GOARCH != "arm64" {
 		t.Skip("需要Linux arm64宿主执行Go安装与编译验证")
 	}
@@ -55,7 +55,7 @@ func TestGo126(t *testing.T) {
 	if err := install.Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
-	err = filepath.Walk(filepath.Join(dest, "go126"), func(pathName string, item os.FileInfo, walkErr error) error {
+	err = filepath.Walk(filepath.Join(dest, "go127"), func(pathName string, item os.FileInfo, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
@@ -71,14 +71,14 @@ func TestGo126(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	goBin := filepath.Join(dest, "go126", "bin", "go")
+	goBin := filepath.Join(dest, "go127", "bin", "go")
 	cmd := exec.Command(goBin, "version")
 	cmd.Env = append(os.Environ(), "GOTOOLCHAIN=local")
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go version: %v: %s", err, output)
 	}
-	if strings.TrimSpace(string(output)) != "go version go1.26.8 linux/arm64" {
+	if strings.TrimSpace(string(output)) != "go version go1.27.3 linux/arm64" {
 		t.Fatalf("go version=%q", output)
 	}
 	info, err := os.Stat(goBin)
@@ -584,47 +584,6 @@ func TestNDK29(t *testing.T) {
 			t.Fatal(err)
 		}
 		link(clang, source, filepath.Join(probe, "main-probe"))
-	}
-}
-
-func TestBazel(t *testing.T) {
-	if runtime.GOOS != "linux" || runtime.GOARCH != "arm64" {
-		t.Skip("需要Linux arm64宿主执行Bazel安装与运行验证")
-	}
-	work, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
-	repo := filepath.Dir(work)
-	spec := payloadSpec(t, "bazel851")
-	dest := filepath.Join(t.TempDir(), "tools")
-	if err := install.Run(context.Background(), repo, dest, spec); err != nil {
-		t.Fatal(err)
-	}
-	bazel := filepath.Join(dest, "bazel851", "bin", "bazel")
-	out, err := exec.Command(bazel, "--version").CombinedOutput()
-	if err != nil {
-		t.Fatalf("bazel version: %v: %s", err, out)
-	}
-	if strings.TrimSpace(string(out)) != "bazel 8.5.1" {
-		t.Fatalf("bazel version=%q", out)
-	}
-	bin, err := elf.Open(bazel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if bin.Machine != elf.EM_AARCH64 {
-		t.Errorf("bazel machine=%v", bin.Machine)
-	}
-	if err := bin.Close(); err != nil {
-		t.Fatal(err)
-	}
-	info, err := os.Stat(bazel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Mode().Perm() != 0o755 {
-		t.Fatalf("bazel mode=%#o", info.Mode().Perm())
 	}
 }
 

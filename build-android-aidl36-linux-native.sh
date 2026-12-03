@@ -129,7 +129,7 @@ check_config_go() {
 		*) echo "AIDL配置宿主不受支持:$(uname -s)/$(uname -m)" >&2; exit 3 ;;
 	esac
 	expected_root="$(fixed_tc_root "$host")"
-	expected_go="$expected_root/go126/bin/go"
+	expected_go="$expected_root/go127/bin/go"
 	[[ -z "${CDH_TOOLCHAIN_ROOT:-}" || "${CDH_TOOLCHAIN_ROOT}" == "$expected_root" ]] || {
 		echo "AIDL配置工具链偏离项目固定安装根:${CDH_TOOLCHAIN_ROOT}:$expected_root" >&2
 		exit 3
@@ -159,8 +159,8 @@ check_config_go() {
 		exit 3
 	}
 	version="$(GOTOOLCHAIN=local "$go_bin" version)"
-	[[ "$version" == "go version go1.26.8 $goos/$goarch" ]] || {
-		echo "AIDL配置Go版本必须是1.26.8:$version" >&2
+	[[ "$version" == "go version go1.27.3 $goos/$goarch" ]] || {
+		echo "AIDL配置Go版本必须是1.27.3:$version" >&2
 		exit 3
 	}
 }
@@ -427,7 +427,7 @@ check_llvm_tools() {
 		echo "AIDL构建缺少预编译工具链根:CDH_TOOLCHAIN_ROOT" >&2
 		exit 3
 	}
-	[[ "$go_bin" == "$toolchain_root/go126/bin/go" && -x "$go_bin" ]] || {
+	[[ "$go_bin" == "$toolchain_root/go127/bin/go" && -x "$go_bin" ]] || {
 		echo "AIDL构建Go必须来自预编译工具链:$go_bin" >&2
 		exit 3
 	}

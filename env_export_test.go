@@ -24,12 +24,11 @@ func tcEnvVars(dest, host string) map[string]string {
 	}
 	return map[string]string{
 		"CDH_TOOLCHAIN_ROOT":  dest,
-		"GO_BIN":              filepath.Join(dest, "go126", "bin", "go"),
+		"GO_BIN":              filepath.Join(dest, "go127", "bin", "go"),
 		"CDH_BASH_BIN":        filepath.Join(dest, "bash53", "bin", "bash"),
 		"CDH_PYTHON_BIN":      filepath.Join(dest, "python314", "bin", "python3.14"),
 		"GOTOOLCHAIN":         "local",
 		"JAVA_HOME":           filepath.Join(dest, "jdk21"),
-		"BAZEL_BIN":           filepath.Join(dest, "bazel851", "bin", "bazel"),
 		"CDH_RUST_ROOT":       filepath.Join(dest, "rust197"),
 		"CARGO_BIN":           filepath.Join(dest, "rust197", "bin", "cargo"),
 		"RUSTC":               filepath.Join(dest, "rust197", "bin", "rustc"),

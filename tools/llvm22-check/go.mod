@@ -1,6 +1,6 @@
 module github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/tools/llvm22-check
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain v0.0.0

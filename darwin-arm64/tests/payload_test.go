@@ -38,7 +38,7 @@ func payloadSpec(t *testing.T, dirs ...string) catalog.Spec {
 }
 
 func TestPayloads(t *testing.T) {
-	t.Setenv("GOTOOLCHAIN", "go1.27.0")
+	t.Setenv("GOTOOLCHAIN", "go1.28.0")
 	t.Setenv("JAVA_TOOL_OPTIONS", "-XX:InvalidCDHOption")
 	t.Setenv("_JAVA_OPTIONS", "-XX:InvalidCDHOption")
 	t.Setenv("JDK_JAVA_OPTIONS", "-XX:InvalidCDHOption")
@@ -52,12 +52,12 @@ func TestPayloads(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("GOTOOLCHAIN", "local")
-	program := filepath.Join(dest, "go126", "bin", "go")
+	program := filepath.Join(dest, "go127", "bin", "go")
 	output, err := exec.Command(program, "version").CombinedOutput()
 	if err != nil {
 		t.Fatalf("go version: %v: %s", err, output)
 	}
-	if strings.TrimSpace(string(output)) != "go version go1.26.8 darwin/arm64" {
+	if strings.TrimSpace(string(output)) != "go version go1.27.3 darwin/arm64" {
 		t.Fatalf("go version=%q", output)
 	}
 	info, err := os.Stat(program)
@@ -361,44 +361,6 @@ func TestNDK29(t *testing.T) {
 		t.Errorf("ndk-build ELF machine=%v type=%v", image.Machine, image.Type)
 	}
 	image.Close()
-}
-
-func TestBazel(t *testing.T) {
-	work, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
-	repo := filepath.Dir(work)
-	spec := payloadSpec(t, "bazel851")
-	dest := filepath.Join(t.TempDir(), "tools")
-	if err := install.Run(context.Background(), repo, dest, spec); err != nil {
-		t.Fatal(err)
-	}
-	bazel := filepath.Join(dest, "bazel851", "bin", "bazel")
-	out, err := exec.Command(bazel, "--version").CombinedOutput()
-	if err != nil {
-		t.Fatalf("bazel version: %v: %s", err, out)
-	}
-	if strings.TrimSpace(string(out)) != "bazel 8.5.1" {
-		t.Fatalf("bazel version=%q", out)
-	}
-	bin, err := macho.Open(bazel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if bin.Cpu != macho.CpuArm64 {
-		t.Errorf("bazel cpu=%v", bin.Cpu)
-	}
-	if err := bin.Close(); err != nil {
-		t.Fatal(err)
-	}
-	info, err := os.Stat(bazel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Mode().Perm() != 0o755 {
-		t.Fatalf("bazel mode=%#o", info.Mode().Perm())
-	}
 }
 
 func TestRust197(t *testing.T) {

@@ -1,6 +1,6 @@
 module github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/cloud-droid-hub/cloud-droid-build/work v0.1.16

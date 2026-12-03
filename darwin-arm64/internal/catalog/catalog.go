@@ -79,26 +79,7 @@ func Current() Spec {
 	return Spec{
 		Host:  "darwin-arm64",
 		Ready: true,
-		Archives: []Archive{{
-			Name:    "Go",
-			Version: "1.26.8",
-			Dir:     "go126",
-			Format:  TarGzip,
-			SHA256:  "a012b25b571bd0138a03dcd25375ceba866fe5ca822f426d2c66a4de56fd3f4b",
-			Prefix:  "go",
-			Parts: []Part{{
-				Path:   "payload/go126/go1.26.8.darwin-arm64.tar.gz.part-000",
-				Size:   64626620,
-				SHA256: "a012b25b571bd0138a03dcd25375ceba866fe5ca822f426d2c66a4de56fd3f4b",
-			}},
-			Probes: []Probe{{
-				Path:    "bin/go",
-				Args:    []string{"version"},
-				Want:    []string{"go version go1.26.8 darwin/arm64"},
-				Machine: MachARM64,
-				Env:     []string{"GOTOOLCHAIN=local"},
-			}},
-		}, jdkArchive(), {
+		Archives: []Archive{go127(), jdkArchive(), {
 			Name:    "LLVM 22",
 			Version: "22.1.8",
 			Dir:     "llvm22",
@@ -176,30 +157,6 @@ func Current() Spec {
 				Args:    []string{"--version"},
 				Want:    []string{"GNU Make 4.3"},
 				Machine: Script,
-			}},
-		}, {
-			Name:    "Bazel",
-			Version: "8.5.1",
-			Dir:     "bazel851",
-			Format:  TarXZ,
-			SHA256:  "d58912c25ec81549ec4d1768ffe1134578dc0878f84190d3743a86aed2d2cf6b",
-			Prefix:  "bazel-8.5.1",
-			Parts: []Part{{
-				Path:   "payload/bazel851/bazel-8.5.1-darwin-arm64.tar.xz.part-000",
-				Size:   52001564,
-				SHA256: "d58912c25ec81549ec4d1768ffe1134578dc0878f84190d3743a86aed2d2cf6b",
-			}},
-			Files: []FileCheck{{
-				Path:   "LICENSE",
-				Size:   11358,
-				SHA256: "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-				Want:   []string{"Apache License"},
-			}},
-			Probes: []Probe{{
-				Path:    "bin/bazel",
-				Args:    []string{"--version"},
-				Want:    []string{"bazel 8.5.1"},
-				Machine: MachARM64,
 			}},
 		}, {
 			Name:    "Rust",

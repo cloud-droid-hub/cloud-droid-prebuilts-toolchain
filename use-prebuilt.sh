@@ -6,7 +6,7 @@ set -euo pipefail
 
 usage() {
   printf '%s\n' 'usage: use-prebuilt.sh <install|check|env|path|require|require-env|revision> [--host HOST] [--repo-root DIR] [--dest DIR] [--print-plan] [--export] [--tool NAME]' >&2
-  printf '%s\n' 'tools: bash python go go127 java javac bazel cargo rustc rustdoc clang clang++ ld lld ar readelf' >&2
+  printf '%s\n' 'tools: bash python go java javac cargo rustc rustdoc clang clang++ ld lld ar readelf' >&2
   exit 2
 }
 
@@ -134,10 +134,8 @@ if [[ "$command_name" == path ]]; then
     bash) tool_key=CDH_BASH_BIN ;;
     python) tool_key=CDH_PYTHON_BIN ;;
     go) tool_key=GO_BIN ;;
-    go127) tool_key=GO127_BIN ;;
     java) tool_key=JAVA_HOME; tool_suffix=/bin/java ;;
     javac) tool_key=JAVA_HOME; tool_suffix=/bin/javac ;;
-    bazel) tool_key=BAZEL_BIN ;;
     cargo) tool_key=CARGO_BIN ;;
     rustc) tool_key=RUSTC ;;
     rustdoc) tool_key=RUSTDOC ;;
@@ -190,14 +188,13 @@ if [[ "$command_name" == require || "$command_name" == require-env ]]; then
     actual="${!name:-}"
     [[ "$actual" == "$expected" ]] || fail "构建工具路径被覆盖:${name}:${actual}:${expected}"
   }
-  check_path GO_BIN "${canonical_dest}/go126/bin/go"
+  check_path GO_BIN "${canonical_dest}/go127/bin/go"
   check_path CDH_BASH_BIN "${canonical_dest}/bash53/bin/bash"
   if [[ -n "${CDH_PYTHON_BIN:-}" ]]; then
     check_path CDH_PYTHON_BIN "${canonical_dest}/python314/bin/python3.14"
   fi
   [[ "${GOTOOLCHAIN:-}" == local ]] || fail "Go工具链选择被覆盖:${GOTOOLCHAIN:-}:local"
   check_path JAVA_HOME "${canonical_dest}/jdk21"
-  check_path BAZEL_BIN "${canonical_dest}/bazel851/bin/bazel"
   check_path CDH_RUST_ROOT "${canonical_dest}/rust197"
   check_path CARGO_BIN "${canonical_dest}/rust197/bin/cargo"
   check_path RUSTC "${canonical_dest}/rust197/bin/rustc"
@@ -221,7 +218,7 @@ if [[ "$command_name" == require || "$command_name" == require-env ]]; then
   check_path CDH_ANDROID_AR "${canonical_dest}/llvm22/bin/llvm-ar"
   check_path CDH_HOST_LD "$host_ld"
   check_path CDH_TOOLCHAIN_ROOT "$canonical_dest"
-  path_prefix="${canonical_dest}/go126/bin:${canonical_dest}/jdk21/bin:${canonical_dest}/llvm22/bin:${canonical_dest}/bazel851/bin:${canonical_dest}/rust197/bin:${canonical_dest}/bash53/bin"
+  path_prefix="${canonical_dest}/go127/bin:${canonical_dest}/jdk21/bin:${canonical_dest}/llvm22/bin:${canonical_dest}/rust197/bin:${canonical_dest}/bash53/bin"
   case "${PATH:-}" in
     "${path_prefix}:"*) ;;
     *) fail "构建工具PATH前缀被覆盖:${PATH:-}:${path_prefix}" ;;
@@ -325,15 +322,11 @@ if [[ "$command_name" == env || "$command_name" == path ]]; then
     *"'"*|*$'\n'*) fail "环境路径含不支持的字符:${dest}" ;;
   esac
   write_env CDH_TOOLCHAIN_ROOT "${dest}"
-  write_env GO_BIN "${dest}/go126/bin/go"
-  if [[ "$command_name" == path && "$tool" == go127 ]]; then
-    write_env GO127_BIN "${dest}/go127/bin/go"
-  fi
+  write_env GO_BIN "${dest}/go127/bin/go"
   write_env CDH_BASH_BIN "${dest}/bash53/bin/bash"
   write_env CDH_PYTHON_BIN "${dest}/python314/bin/python3.14"
   write_env GOTOOLCHAIN local
   write_env JAVA_HOME "${dest}/jdk21"
-  write_env BAZEL_BIN "${dest}/bazel851/bin/bazel"
   write_env CDH_RUST_ROOT "${dest}/rust197"
   write_env CARGO_BIN "${dest}/rust197/bin/cargo"
   write_env RUSTC "${dest}/rust197/bin/rustc"
