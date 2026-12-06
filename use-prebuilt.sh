@@ -6,7 +6,7 @@ set -euo pipefail
 
 usage() {
   printf '%s\n' 'usage: use-prebuilt.sh <install|check|env|path|require|require-env|revision> [--host HOST] [--repo-root DIR] [--dest DIR] [--print-plan] [--export] [--tool NAME]' >&2
-  printf '%s\n' 'tools: bash python go java javac cargo rustc rustdoc clang clang++ ld lld ar readelf' >&2
+  printf '%s\n' 'tools: bash python go java javac clang clang++ ld lld ar readelf' >&2
   exit 2
 }
 
@@ -136,9 +136,6 @@ if [[ "$command_name" == path ]]; then
     go) tool_key=GO_BIN ;;
     java) tool_key=JAVA_HOME; tool_suffix=/bin/java ;;
     javac) tool_key=JAVA_HOME; tool_suffix=/bin/javac ;;
-    cargo) tool_key=CARGO_BIN ;;
-    rustc) tool_key=RUSTC ;;
-    rustdoc) tool_key=RUSTDOC ;;
     clang) tool_key=CDH_ANDROID_CLANG ;;
     clang++) tool_key=CDH_ANDROID_CXX ;;
     ld) tool_key=CDH_HOST_LD ;;
@@ -195,10 +192,6 @@ if [[ "$command_name" == require || "$command_name" == require-env ]]; then
   fi
   [[ "${GOTOOLCHAIN:-}" == local ]] || fail "Go工具链选择被覆盖:${GOTOOLCHAIN:-}:local"
   check_path JAVA_HOME "${canonical_dest}/jdk21"
-  check_path CDH_RUST_ROOT "${canonical_dest}/rust197"
-  check_path CARGO_BIN "${canonical_dest}/rust197/bin/cargo"
-  check_path RUSTC "${canonical_dest}/rust197/bin/rustc"
-  check_path RUSTDOC "${canonical_dest}/rust197/bin/rustdoc"
   check_path ANDROID_NDK_HOME "${canonical_dest}/ndk29"
   check_path ANDROID_NDK_ROOT "${canonical_dest}/ndk29"
   check_path NDK_HOME "${canonical_dest}/ndk29"
@@ -218,7 +211,7 @@ if [[ "$command_name" == require || "$command_name" == require-env ]]; then
   check_path CDH_ANDROID_AR "${canonical_dest}/llvm22/bin/llvm-ar"
   check_path CDH_HOST_LD "$host_ld"
   check_path CDH_TOOLCHAIN_ROOT "$canonical_dest"
-  path_prefix="${canonical_dest}/go127/bin:${canonical_dest}/jdk21/bin:${canonical_dest}/llvm22/bin:${canonical_dest}/rust197/bin:${canonical_dest}/bash53/bin"
+  path_prefix="${canonical_dest}/go127/bin:${canonical_dest}/jdk21/bin:${canonical_dest}/llvm22/bin:${canonical_dest}/bash53/bin"
   case "${PATH:-}" in
     "${path_prefix}:"*) ;;
     *) fail "构建工具PATH前缀被覆盖:${PATH:-}:${path_prefix}" ;;
@@ -327,10 +320,6 @@ if [[ "$command_name" == env || "$command_name" == path ]]; then
   write_env CDH_PYTHON_BIN "${dest}/python314/bin/python3.14"
   write_env GOTOOLCHAIN local
   write_env JAVA_HOME "${dest}/jdk21"
-  write_env CDH_RUST_ROOT "${dest}/rust197"
-  write_env CARGO_BIN "${dest}/rust197/bin/cargo"
-  write_env RUSTC "${dest}/rust197/bin/rustc"
-  write_env RUSTDOC "${dest}/rust197/bin/rustdoc"
   write_env ANDROID_NDK_HOME "${dest}/ndk29"
   write_env ANDROID_NDK_ROOT "${dest}/ndk29"
   write_env NDK_HOME "${dest}/ndk29"

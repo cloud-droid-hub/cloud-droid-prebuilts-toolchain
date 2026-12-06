@@ -26,7 +26,7 @@ toolchains/use-prebuilt.sh path --tool go
 | linux-arm64 | 58800714 | `ce3f118977c3b8b0299b55ed24182c4f68d262825ce638eed7ffdb57ffa7115b` |
 | linux-amd64 | 76519762 | `7605cd4099a4dc2dc51cb605d26a12f98c11fa0764b1e6c8122155bd9babab91` |
 
-本公开仓库为`cloud-droid-hub`提供本地与Docker构建所需的固定宿主原生工具链。仓库只维护`main`分支，三个原平台分支的内容和历史分别归入以下顶层目录：
+本公开仓库为`cloud-droid-hub`提供本地与Docker构建所需的固定宿主原生工具链。日常开发与主线构建只使用`main`分支（8组件，不含Rust）；需要Rust 1.97.1的专项构建（如Cloud Droid APatch管理器组件`apd`编译、NothingPhone2a安卓16云机与Samsung Galaxy S25 Ultra安卓16云机`CONFIG_RUST=y`内核构建）请切换至专门保留分支`with-rust`或历史标签`v0.23.0`。三个原平台分支的内容和历史分别归入以下顶层目录：
 
 ```text
 darwin-arm64/
@@ -34,7 +34,7 @@ linux-arm64/
 linux-amd64/
 ```
 
-每个目录包含自己的安装程序、类型化归档目录、分片、许可证与测试。仓库统一版本由根目录[version.go](version.go)维护，三个宿主共同遵守根目录[AGENTS.md](AGENTS.md)。平台目录固定发布Go 1.27.3、LLVM 22、Temurin JDK 21.0.12.1+1、Android NDK r29 revision 29.0.14206865和Rust/Cargo/Rustdoc 1.97.1。macOS LLVM 22为22.1.8，Linux LLVM 22为Ubuntu 26.04的22.1.2；NDK内Clang与LLD主版本为21，Rust内部LLVM为22.1.6。三个宿主目录都包含`aarch64-linux-android`标准库。
+每个目录包含自己的安装程序、类型化归档目录、分片、许可证与测试。仓库统一版本由根目录[version.go](version.go)维护，三个宿主共同遵守根目录[AGENTS.md](AGENTS.md)。`main`分支各平台目录固定发布8个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、LLVM 22、Android NDK r29 revision 29.0.14206865、AOSP 15工具、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。macOS LLVM 22为22.1.8，Linux LLVM 22为Ubuntu 26.04的22.1.2；NDK内Clang与LLD主版本为21。Rust 1.97.1（`rust197/`）保留在`with-rust`分支。
 
 只读组件的身份文件允许普通硬链接及组件内部的相对符号链接。检查固定打开后的真实普通文件，再核对登记大小与SHA-256；程序继续执行原生架构和版本探针。越出组件的链接、非普通文件和内容篡改仍失败，安装发布目标及模块边界文件保持独立校验。
 

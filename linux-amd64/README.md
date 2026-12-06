@@ -4,7 +4,7 @@ Go统一固定为`1.27.3`，默认安装到`go127/`。官方原包、大小、�
 
 `bash53/`提供GNU Bash `5.3.15(1)-release`，保留`feicong/bash-static`的原始静态x86-64 ELF字节、GNU GPLv3和musl许可证，不依赖宿主动态链接器。归档544654字节、单卷。安装器支持`install`与`check`加`--component bash53`单独处理Bash，版本、架构和原始程序摘要由`internal/catalog/bash.go`核验。
 
-本目录由仓库唯一`main`分支维护，发布Linux amd64使用的Go 1.27.3、Temurin JDK 21.0.12.1+1、Ubuntu 26.04 LLVM 22.1.2、裁剪后的Android NDK r29 revision 29.0.14206865和Rust/Cargo 1.97.1。Rust内部LLVM为22.1.6，并包含`aarch64-linux-android`标准库。
+本目录由`main`分支维护，发布Linux amd64使用的8个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、Ubuntu 26.04 LLVM 22.1.2、裁剪后的Android NDK r29 revision 29.0.14206865、AOSP 15工具、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。需要Rust 1.97.1时请切换至`with-rust`分支或历史标签`v0.23.0`。
 
 JDK的`jdk21-build-v1`包为76693983字节、1卷，安装目录为`jdk21/`。完整上游包为207473347字节；保留完整运行模块与构建程序，移除`jmods/`、`man/`和`lib/src.zip`，保留JNI头文件及全部许可证。主仓`toolchains/jdk-trim/`负责固定输入、自动裁剪和字节重放核验。制品在macOSarm64生成和核验，本轮未在Linuxamd64执行。
 
@@ -33,9 +33,6 @@ dest="$PWD/output/linux-amd64"
 "$dest/ndk29/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" --version
 "$dest/ndk29/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld" --version
 "$dest/ndk29/ndk-build" --version
-"$dest/rust197/bin/rustc" -vV
-"$dest/rust197/bin/cargo" -V
-"$dest/rust197/bin/rustdoc" --version
 ```
 
 `install`按组件输出机器可读进度，字段固定为`component`、`index`、`total`、`remaining`、`elapsed_seconds`和`state`：

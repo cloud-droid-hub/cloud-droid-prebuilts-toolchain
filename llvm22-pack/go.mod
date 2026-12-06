@@ -7,6 +7,6 @@ require (
 	github.com/ulikunitz/xz v0.5.16
 )
 
-require golang.org/x/sys v0.47.0 // indirect
+require golang.org/x/sys v0.50.0 // indirect
 
 replace github.com/cloud-droid-hub/cloud-droid-build/work => ../../build/work
