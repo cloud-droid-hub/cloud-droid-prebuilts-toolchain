@@ -1,6 +1,7 @@
 package version_test
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -182,6 +183,27 @@ func TestTcUnpinned(t *testing.T) {
 	cmd := exec.Command(tcBash(t), tool, "revision", "--host", "darwin-arm64", "--dest", filepath.Join(root, "dest"))
 	if out, err := cmd.CombinedOutput(); err == nil {
 		t.Fatalf("未登记detached组件通过检查: %s", out)
+	}
+}
+
+func TestTcNewerRev(t *testing.T) {
+	root, repo, _ := tcPinned(t)
+	newer := tcRev(t, repo, "origin/main")
+	runTcGit(t, repo, "switch", "--detach", "-q", newer)
+	tool := filepath.Join(root, "toolchains", "use-prebuilt.sh")
+	cmd := exec.Command(tcBash(t), tool, "revision", "--host", "darwin-arm64", "--dest", filepath.Join(root, "dest"))
+	out, err := cmd.Output()
+	var fail *exec.ExitError
+	if !errors.As(err, &fail) || fail.ExitCode() != 2 || len(out) != 0 ||
+		!strings.Contains(string(fail.Stderr), "与主仓登记引用不符") {
+		t.Fatalf("未拒绝未登记的分离检出: err=%v, stdout=%q", err, out)
+	}
+	if got := tcRev(t, repo, "HEAD"); got != newer {
+		t.Fatalf("拒绝后工具链提交=%q，预期=%q", got, newer)
+	}
+	err = exec.Command("git", "-C", repo, "symbolic-ref", "--quiet", "HEAD").Run()
+	if !errors.As(err, &fail) || fail.ExitCode() != 1 {
+		t.Fatalf("拒绝后未保留分离检出: %v", err)
 	}
 }
 

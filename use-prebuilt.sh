@@ -255,7 +255,8 @@ if [[ "$command_name" == revision ]]; then
     if [[ "$(cd "$repo_root" && pwd -P)" == "${project_dir}/toolchains" ]] && "$probe" "$project_dir"; then
       entry="$(git -C "$project_dir" ls-tree HEAD -- toolchains)"
       read -r mode kind pinned path <<< "$entry"
-      if [[ "$mode" == 160000 && "$kind" == commit && "$path" == toolchains && "$revision" == "$pinned" ]]; then
+      if [[ "$mode" == 160000 && "$kind" == commit && "$path" == toolchains ]]; then
+        [[ "$revision" == "$pinned" ]] || fail "detached组件仓与主仓登记引用不符:${repo_root}"
         printf '%s\n' "$revision"
         exit 0
       fi
