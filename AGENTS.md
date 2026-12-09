@@ -5,7 +5,7 @@
 ## 分支与目录
 
 - 日常开发与发布只在`main`分支提交和推送；另外在远端保留冻结分支`with-rust`（保留含Rust 1.97.1的完整9组件状态，供Cloud Droid APatch管理器组件`apd`编译、NothingPhone2a安卓16云机与Samsung Galaxy S25 Ultra安卓16云机`CONFIG_RUST=y`内核构建等专项场景切换使用），不创建其它长期分支。
-- 三个顶层宿主目录固定为`darwin-arm64/`、`linux-arm64/`和`linux-amd64/`。每个目录只发布与目录名一致的宿主可执行文件。共用脚本、`aidl36/`、`arm-runtime/`、`llvm22-pack/`、`jdk-trim/`、`trim-pack/`、`python-trim/`及相应测试同属本仓，不放回主仓通用目录。
+- 三个顶层宿主目录固定为`darwin-arm64/`、`linux-arm64/`和`linux-amd64/`。每个目录只发布与目录名一致的宿主可执行文件。共用脚本、`arm-runtime/`、`llvm22-pack/`、`jdk-trim/`、`trim-pack/`、`python-trim/`及相应测试同属本仓，不放回主仓通用目录。
 - macOS只允许arm64宿主。Linux同时保留arm64与amd64原生构建工具；Linux amd64不表示支持运行云机。
 - 不得提交跨宿主架构编译器，不得在安装或验证失败时切换到系统编译器。
 - 主仓接入时优先复用本机已有Git对象和工作树，不得为了重新组织目录重复下载大归档。
