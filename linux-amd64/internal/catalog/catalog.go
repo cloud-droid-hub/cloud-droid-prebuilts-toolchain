@@ -227,7 +227,7 @@ func Current() Spec {
 				Size:   515368,
 				SHA256: "670aa9076a57337dc8b12f4249464bb6b4e19784ae9462cd431710850d3e5ee2",
 			}},
-		}, aosp15(), sdk37(), bash53(), python314()},
+		}, sdk37(), bash53(), python314()},
 	}
 }
 

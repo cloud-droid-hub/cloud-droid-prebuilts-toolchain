@@ -17,8 +17,6 @@ func lookup(host, comp string) (spec, error) {
 		return sdk37(host), nil
 	case "ndk29":
 		return ndk29(host), nil
-	case "aosp15":
-		return aosp15(host), nil
 	default:
 		return spec{}, fmt.Errorf("未登记的裁剪组件：%s", comp)
 	}

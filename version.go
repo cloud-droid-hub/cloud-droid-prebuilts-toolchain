@@ -3,4 +3,4 @@
 package version
 
 // Value是三个宿主共用的仓库版本。
-const Value = "0.24.1"
+const Value = "0.25.0"

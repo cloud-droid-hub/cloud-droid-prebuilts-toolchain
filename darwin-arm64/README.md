@@ -4,13 +4,11 @@ Go统一固定为`1.27.3`，默认安装到`go127/`。官方原包、大小、�
 
 `bash53/`提供GNU Bash `5.3.15(1)-release`，保留`feicong/bash-static`的原始Mach-O arm64字节和GNU GPLv3许可证。程序使用macOS系统运行库，归档550660字节、单卷。安装器支持`install`与`check`加`--component bash53`单独处理Bash，版本、架构和原始程序摘要由`internal/catalog/bash.go`核验。
 
-本目录由`main`分支维护，发布macOS arm64使用的8个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、LLVM 22.1.8、裁剪后的Android NDK r29 revision 29.0.14206865、AOSP 15工具、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。需要Rust 1.97.1时请切换至`with-rust`分支或历史标签`v0.23.0`。
+本目录由`main`分支维护，发布macOS arm64使用的7个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、LLVM 22.1.8、裁剪后的Android NDK r29 revision 29.0.14206865、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。需要Rust 1.97.1时请切换至`with-rust`分支或历史标签`v0.23.0`。
 
 JDK的`jdk21-build-v1`包为72392094字节、1卷，安装目录为`jdk21/`。完整上游包为200073404字节；保留完整运行模块与构建程序，移除`jmods/`、`man/`和`lib/src.zip`，保留JNI头文件及全部许可证。主仓`toolchains/jdk-trim/`负责固定输入、自动裁剪和字节重放核验。
 
 LLVM 22.1.8按本仓消费者裁剪并把非登记别名转换为普通文件后，为351706968字节、4卷；原归档为1479903744字节、16卷，压缩量减少76.2%。此前保留20个符号链接的裁剪包为195159848字节、3卷；本次把其中18个别名改为独立普通文件，压缩量增加156547120字节。版本、宿主架构和保留文件的原始字节不变。新归档名为`LLVM-22.1.8-macOS-ARM64-cdh.tar.xz`，包内根目录仍为`LLVM-22.1.8-macOS-ARM64`；完整SHA-256与每卷大小、摘要由`internal/catalog/catalog.go`登记。
-
-`aosp15/`提供固定`android-15.0.0_r36`的`bin/aidl`、`bin/hidl-gen`及`lib64/libc++.dylib`。三份原始通用二进制以登记LLVM22的`llvm-lipo -thin arm64`保留arm64部分，归档2317375字节、单卷、九份许可证，无链接。实际安装与AIDL／HIDL生成已验证，完整设备构建另行验收，见[AOSP15记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/10)。
 
 0.14.1的`sdk37/`归档曾提供Build Tools 37.0.0的`aapt2`、`aidl`、`zipalign`、`lib64/libc++.dylib`、`d8`、`apksigner`与两个jar，以及Platform `android-36` r2的`android.jar`与`optional/libbinder_ndk_cpp`头文件；原生程序与运行库以登记LLVM22的`llvm-lipo -thin arm64`从官方`build-tools_r37_macosx.zip`取arm64部分。该归档46441963字节、单卷，本机实际安装后用该组件与JDK 21完成AIDL、资源、DEX、对齐、签名与回读，见[Android SDK记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/8)与[第二版记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/9)。
 
@@ -50,7 +48,7 @@ dest="$PWD/output/darwin-arm64"
 `install`按组件输出机器可读进度，字段固定为`component`、`index`、`total`、`remaining`、`elapsed_seconds`和`state`：
 
 ```text
-toolchain_progress component="LLVM 22" index=4 total=8 remaining=4 elapsed_seconds=10 state=installing
+toolchain_progress component="LLVM 22" index=4 total=7 remaining=3 elapsed_seconds=10 state=installing
 ```
 
 组件展开期间默认每5秒持续输出`state=installing`；可用`CDH_TOOLCHAIN_PROGRESS_INTERVAL=15s`等大于零的Go duration调整。收到`SIGINT`或`SIGTERM`时返回非零，清理未发布的临时组件并保留此前已完成组件。中断后直接重跑原命令，已经完整安装并通过检查的组件显示`state=skipped`且不重读归档。删除一个组件只补一个，删除多个组件只补对应缺项。组件路径存在但检查失败时明确返回非零，不删除或覆盖该目录；目标根中的用户额外文件保持原样。使用者只有在自行备份并明确移走无效组件后，才能让安装器把该路径作为缺项补齐。

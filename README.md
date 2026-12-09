@@ -26,7 +26,7 @@ toolchains/use-prebuilt.sh path --tool go
 | linux-arm64 | 58800714 | `ce3f118977c3b8b0299b55ed24182c4f68d262825ce638eed7ffdb57ffa7115b` |
 | linux-amd64 | 76519762 | `7605cd4099a4dc2dc51cb605d26a12f98c11fa0764b1e6c8122155bd9babab91` |
 
-本公开仓库为`cloud-droid-hub`提供本地与Docker构建所需的固定宿主原生工具链。日常开发与主线构建只使用`main`分支（8组件，不含Rust）；需要Rust 1.97.1的专项构建（如Cloud Droid APatch管理器组件`apd`编译、NothingPhone2a安卓16云机与Samsung Galaxy S25 Ultra安卓16云机`CONFIG_RUST=y`内核构建）请切换至专门保留分支`with-rust`或历史标签`v0.23.0`。三个原平台分支的内容和历史分别归入以下顶层目录：
+本公开仓库为`cloud-droid-hub`提供本地与Docker构建所需的固定宿主原生工具链。日常开发与主线构建只使用`main`分支（7组件，不含Rust与预编译AOSP 15工具）；需要Rust 1.97.1的专项构建（如Cloud Droid APatch管理器组件`apd`编译、NothingPhone2a安卓16云机与Samsung Galaxy S25 Ultra安卓16云机`CONFIG_RUST=y`内核构建）请切换至专门保留分支`with-rust`或历史标签`v0.23.0`。三个原平台分支的内容和历史分别归入以下顶层目录：
 
 ```text
 darwin-arm64/
@@ -34,7 +34,7 @@ linux-arm64/
 linux-amd64/
 ```
 
-每个目录包含自己的安装程序、类型化归档目录、分片、许可证与测试。仓库统一版本由根目录[version.go](version.go)维护，三个宿主共同遵守根目录[AGENTS.md](AGENTS.md)。`main`分支各平台目录固定发布8个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、LLVM 22、Android NDK r29 revision 29.0.14206865、AOSP 15工具、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。macOS LLVM 22为22.1.8，Linux LLVM 22为Ubuntu 26.04的22.1.2；NDK内Clang与LLD主版本为21。Rust 1.97.1（`rust197/`）保留在`with-rust`分支。
+每个目录包含自己的安装程序、类型化归档目录、分片、许可证与测试。仓库统一版本由根目录[version.go](version.go)维护，三个宿主共同遵守根目录[AGENTS.md](AGENTS.md)。`main`分支各平台目录固定发布7个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、LLVM 22、Android NDK r29 revision 29.0.14206865、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。macOS LLVM 22为22.1.8，Linux LLVM 22为Ubuntu 26.04的22.1.2；NDK内Clang与LLD主版本为21。Rust 1.97.1（`rust197/`）保留在`with-rust`分支；预编译`aosp15/`归档已从`main`分支移除，AIDL与HIDL接口生成改由独立纯Go组件从源码构建。
 
 只读组件的身份文件允许普通硬链接及组件内部的相对符号链接。检查固定打开后的真实普通文件，再核对登记大小与SHA-256；程序继续执行原生架构和版本探针。越出组件的链接、非普通文件和内容篡改仍失败，安装发布目标及模块边界文件保持独立校验。
 
@@ -46,11 +46,9 @@ linux-amd64/
 
 在主仓根调用`./build/cwd-just.sh test-toolchain test-python-trim test-jdk-trim test-trim-pack test-arm-data test-llvm-pack`核验这些工具。组件根测试显式选择根包与`python-trim`，生成源码、归档测试数据及缓存保存到主仓`output/target/common/`，不作为首方包扫描。迁移及入口验证见[工具链目录归属记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/15)。
 
-LLVM22、NDK29、SDK37及AOSP15的三宿主裁剪由[trim-pack](trim-pack/README.md)从固定摘要原始输入生成。文件集合、保留链接、macOS切片、Linux ELF变换与元数据均由类型化策略登记；生成不读取旧裁剪包，核验可选择逐路径、类型、执行权限、链接及完整字节对照。统一正式入口为`./build/cwd-just.sh trim-pack <component> <host> <source> <dest> [published]`，重复生成的完整归档、分片与报告须一致。
+LLVM22、NDK29及SDK37的三宿主裁剪由[trim-pack](trim-pack/README.md)从固定摘要原始输入生成。文件集合、保留链接、macOS切片、Linux ELF变换与元数据均由类型化策略登记；生成不读取旧裁剪包，核验可选择逐路径、类型、执行权限、链接及完整字节对照。统一正式入口为`./build/cwd-just.sh trim-pack <component> <host> <source> <dest> [published]`，重复生成的完整归档、分片与报告须一致。
 
 三个宿主的Temurin JDK使用`jdk21-build-v1`裁剪构建配置，安装到`jdk21/`。保留完整运行模块、全部原版程序、`ct.sym`、JNI头文件、配置与许可证，移除`jmods/`、`man/`和`lib/src.zip`；需要通过`jlink`生成其它模块镜像时，显式从完整上游包提供`--module-path`。三个压缩包合计225043301字节，相比完整上游包的613187926字节减少63.3%，各宿主只需一卷。裁剪由本仓`jdk-trim/`的类型化策略自动执行，输入绑定固定上游SHA-256，输出排序、权限、属主与时间戳规范化；`pack`生成归档、90MiB分片及动态报告，`verify`从同一输入重新计算完整输出，核对归档、分片和报告。具体命令见[jdk-trim/README.md](jdk-trim/README.md)；类型化目录同时核验裁剪标记和`java`、`javac`、`jar`、`keytool`身份。初始化会将没有裁剪标记的旧`jdk21/`原子换位至`jdk21-original/`，新候选先通过完整校验；旧目录内容、权限及身份保持。已有备份或损坏裁剪标记时拒绝，保留原件。
-
-三个宿主还提供固定`android-15.0.0_r36`的AIDL与HIDL生成工具，统一安装到`aosp15/`，使调用方可以直接使用登记输入。三份归档合计9673774字节，均为普通文件；来源、许可证、安装与实际代码生成结果见[AOSP15工具记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/10)。设备构建器接入单独提交，本次工具发布不能代替完整Codec2或发行验收。
 
 0.14.1发布的最小SDK包含Build Tools 37.0.0的`aapt2`、`aidl`、`zipalign`、`d8`、`apksigner`及两个jar，Platform `android-36` r2的`android.jar`与`optional/libbinder_ndk_cpp`头文件，以及上游许可证与版本元数据。来源、摘要与三宿主APK构建验证见[Android SDK记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/8)与[第二版记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/9)。最小SDK已不在安装清单中；初始化遇到有效完整`sdkapp37/`及不符合完整登记的`sdk37/`时，将后者保存在`sdk37-original/`，再原子迁移完整SDK。已有备份、损坏完整SDK或两个有效安装时拒绝并保留原件；0.14.0的`android-sdk/`不自动删除。
 
@@ -90,7 +88,7 @@ dest="$PWD/output/$host"
 `install`在检查和展开每个组件时输出稳定、机器可读的进度行，例如：
 
 ```text
-toolchain_progress component="LLVM 22" index=4 total=8 remaining=4 elapsed_seconds=10 state=installing
+toolchain_progress component="LLVM 22" index=4 total=7 remaining=3 elapsed_seconds=10 state=installing
 ```
 
 字段语义如下：

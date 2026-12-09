@@ -244,7 +244,7 @@ func TestNative(t *testing.T) {
 		t.Fatal(err)
 	}
 	roots := map[string]string{}
-	for _, comp := range []string{"llvm22", "ndk29", "sdk37", "aosp15"} {
+	for _, comp := range []string{"llvm22", "ndk29", "sdk37"} {
 		roots[comp] = nativeTree(t, dir, comp, filepath.Join(work, comp))
 	}
 	env := os.Environ()
@@ -293,20 +293,5 @@ func TestNative(t *testing.T) {
 			t.Fatal(out)
 		}
 		nativeCmd(t, work, env, filepath.Join(bin, "ninja"), "--version")
-	}
-	nativeWrite(t, work, "sample/trim/Value.aidl", copy+"package sample.trim; parcelable Value { int value; }\n")
-	nativeWrite(t, work, "hidl/1.0/types.hal", copy+"package sample.trim@1.0; struct Value { uint32_t value; };\n")
-	out := filepath.Join(work, "generated")
-	if err := os.Mkdir(out, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	bin := filepath.Join(roots["aosp15"], "bin")
-	nativeCmd(t, work, env, filepath.Join(bin, "aidl"), "--lang=ndk", "--structured", "-I"+work, "--out="+out, "--header_out="+out, filepath.Join(work, "sample/trim/Value.aidl"))
-	nativeCmd(t, work, env, filepath.Join(bin, "hidl-gen"), "-Lc++-headers", "-rsample.trim:"+filepath.Join(work, "hidl"), "-o", out, "sample.trim@1.0")
-	for _, name := range []string{"aidl/sample/trim/Value.h", "sample/trim/1.0/types.h"} {
-		info, err := os.Lstat(filepath.Join(out, name))
-		if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
-			t.Fatalf("接口生成产物无效：%s：%v", name, err)
-		}
 	}
 }

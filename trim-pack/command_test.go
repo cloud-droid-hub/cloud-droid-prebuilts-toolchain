@@ -15,7 +15,7 @@ import (
 
 func TestInputs(t *testing.T) {
 	for _, host := range []string{"darwin-arm64", "linux-arm64", "linux-amd64"} {
-		for _, comp := range []string{"llvm22", "ndk29", "sdk37", "aosp15"} {
+		for _, comp := range []string{"llvm22", "ndk29", "sdk37"} {
 			var out bytes.Buffer
 			if err := run(context.Background(), []string{"inputs", "--host", host, "--component", comp}, &out); err != nil {
 				t.Fatal(err)
@@ -46,10 +46,12 @@ func TestInputs(t *testing.T) {
 
 func TestSDKRetired(t *testing.T) {
 	for _, host := range []string{"darwin-arm64", "linux-arm64", "linux-amd64"} {
-		var out bytes.Buffer
-		err := run(context.Background(), []string{"inputs", "--host", host, "--component", "sdkapp37"}, &out)
-		if err == nil || out.Len() != 0 {
-			t.Fatalf("重复SDK仍可生成：%s %v %s", host, err, out.String())
+		for _, comp := range []string{"sdkapp37", "aosp15"} {
+			var out bytes.Buffer
+			err := run(context.Background(), []string{"inputs", "--host", host, "--component", comp}, &out)
+			if err == nil || out.Len() != 0 {
+				t.Fatalf("退役组件仍可生成：%s %s %v %s", host, comp, err, out.String())
+			}
 		}
 	}
 }

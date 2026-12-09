@@ -4,13 +4,11 @@ Go统一固定为`1.27.3`，默认安装到`go127/`。官方原包、大小、�
 
 `bash53/`提供GNU Bash `5.3.15(1)-release`，保留`feicong/bash-static`的原始静态x86-64 ELF字节、GNU GPLv3和musl许可证，不依赖宿主动态链接器。归档544654字节、单卷。安装器支持`install`与`check`加`--component bash53`单独处理Bash，版本、架构和原始程序摘要由`internal/catalog/bash.go`核验。
 
-本目录由`main`分支维护，发布Linux amd64使用的8个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、Ubuntu 26.04 LLVM 22.1.2、裁剪后的Android NDK r29 revision 29.0.14206865、AOSP 15工具、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。需要Rust 1.97.1时请切换至`with-rust`分支或历史标签`v0.23.0`。
+本目录由`main`分支维护，发布Linux amd64使用的7个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、Ubuntu 26.04 LLVM 22.1.2、裁剪后的Android NDK r29 revision 29.0.14206865、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。需要Rust 1.97.1时请切换至`with-rust`分支或历史标签`v0.23.0`。
 
 JDK的`jdk21-build-v1`包为76693983字节、1卷，安装目录为`jdk21/`。完整上游包为207473347字节；保留完整运行模块与构建程序，移除`jmods/`、`man/`和`lib/src.zip`，保留JNI头文件及全部许可证。主仓`toolchains/jdk-trim/`负责固定输入、自动裁剪和字节重放核验。制品在macOSarm64生成和核验，本轮未在Linuxamd64执行。
 
 LLVM 22归档内的`libedit2`与`libgnutls30t64`固定取自Ubuntu 24.04 LTS，使工具可在glibc 2.39及更新的amd64宿主运行；LLVM程序与其它随附运行库仍来自登记的Ubuntu 26.04软件包。归档同时携带登记的`libssl`与`libcrypto`，不依赖宿主OpenSSL的小版本补齐`libcurl`。
-
-`aosp15/`提供固定`android-15.0.0_r36`的原生`bin/aidl`、`bin/hidl-gen`与`lib64/libc++.so`，均保持上游`linux-x86`字节。归档3462954字节、单卷、九份许可证，无链接。NUC的Ubuntu24.04 amd64实际安装及AIDL／HIDL生成通过，未据此声明完整设备构建或发行通过，见[AOSP15记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/10)。
 
 0.14.1的`sdk37/`归档曾提供Build Tools 37.0.0的`aapt2`、`aidl`、`zipalign`、`lib64/libc++.so`、`d8`、`apksigner`与两个jar，以及Platform `android-36` r2的`android.jar`与`optional/libbinder_ndk_cpp`头文件，均保持官方`build-tools_r37_linux.zip`与`platform-36_r02.zip`字节。该归档46797668字节、单卷。NUC的Ubuntu24.04 amd64原生实际安装并完成APK构建、签名与回读，见[Android SDK记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/8)与[第二版记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/9)。
 
@@ -38,7 +36,7 @@ dest="$PWD/output/linux-amd64"
 `install`按组件输出机器可读进度，字段固定为`component`、`index`、`total`、`remaining`、`elapsed_seconds`和`state`：
 
 ```text
-toolchain_progress component="LLVM 22" index=4 total=8 remaining=4 elapsed_seconds=10 state=installing
+toolchain_progress component="LLVM 22" index=4 total=7 remaining=3 elapsed_seconds=10 state=installing
 ```
 
 组件展开期间默认每5秒持续输出`state=installing`；可用`CDH_TOOLCHAIN_PROGRESS_INTERVAL=15s`等大于零的Go duration调整。收到`SIGINT`或`SIGTERM`时返回非零，清理未发布的临时组件并保留此前已完成组件。中断后直接重跑原命令，已经完整安装并通过检查的组件显示`state=skipped`且不重读归档。删除一个组件只补一个，删除多个组件只补对应缺项。组件路径存在但检查失败时明确返回非零，不删除或覆盖该目录；目标根中的用户额外文件保持原样。使用者只有在自行备份并明确移走无效组件后，才能让安装器把该路径作为缺项补齐。

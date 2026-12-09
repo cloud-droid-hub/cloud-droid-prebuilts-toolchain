@@ -158,7 +158,7 @@ func Current() Spec {
 				Want:    []string{"GNU Make 4.3"},
 				Machine: Script,
 			}},
-		}, aosp15(), sdk37(), bash53(), python314()},
+		}, sdk37(), bash53(), python314()},
 	}
 }
 
