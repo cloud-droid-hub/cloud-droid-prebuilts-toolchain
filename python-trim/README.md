@@ -12,14 +12,15 @@
 
 保留解释器、动态运行库、标准库、头文件、pip、ensurepip、venv和完整许可证，运行文件保持上游字节。删除`build/`、`libpython3.14.a`及配置目录中的对象副本、标准库下的`test/`与`tests/`、`__pycache__/`、`.pyc`、`.pyo`及`share/man/`。`unittest`等运行模块仍保留。完整归档的上游元数据以`upstream.json`保留，裁剪标记记录宿主、版本、输入摘要和删除规则。
 
-归档处理不在宿主展开输入，不追随归档链接；检查规范路径、重复条目、受控相对链接、链接目标与必要运行文件。读取前后核对原输入的完整摘要及文件身份。输出使用确定性时间、权限和gzip头，经过当前宿主的不覆盖原子重命名发布，单份不得超过90MiB。工作路径必须位于项目`build/`内，受触碰文件系统须至少有50GiB可用空间。
+归档处理不在宿主展开输入，不追随归档链接；检查规范路径、重复条目、受控相对链接、链接目标与必要运行文件。读取前后核对原输入的完整摘要及文件身份。输出使用确定性时间、权限和gzip头，经过当前宿主的不覆盖原子重命名发布，完整压缩归档不得超过90MiB（后续新发布入仓的归档分片须切分并小于50,000,000字节）。工作与输出路径位于主仓`output/target/common/`内（禁止在`build/`下生成中间目录），受触碰文件系统须至少有50GiB可用空间。
 
-在主仓根执行，输入放在`build/toolchains/python314/input/`，父目录预先建立：
+在主仓根执行，输入放在`output/target/common/source-archives/python314/`，输出父目录预先建立：
 
 ```bash
-mkdir -p build/toolchains/python314/input build/toolchains/python314/packed
-just trim-python darwin-arm64 build/toolchains/python314/input/cpython-3.14.8-darwin-arm64.tar.zst build/toolchains/python314/packed/cpython-3.14.8-darwin-arm64.tar.gz
-just test-python-trim
+export CDH_TARGET=common
+mkdir -p output/target/common/source-archives/python314 output/target/common/intermediates/python314
+./build/cwd-just.sh trim-python darwin-arm64 output/target/common/source-archives/python314/cpython-3.14.8-darwin-arm64.tar.zst output/target/common/intermediates/python314/cpython-3.14.8-darwin-arm64.tar.gz
+./build/cwd-just.sh test-python-trim
 ```
 
 同一输入再次输出到新的目标后，用`cmp`验证完整归档字节一致。归档在预编译组件的`<host>/payload/python314/`保存为`.tar.gz.part-000`，其大小、摘要、许可证、裁剪标记和执行探针由对应类型化Go目录登记。三宿主安装器须从各自Go模块生成原生静态程序；架构检查和归档重放不代替其它宿主实际运行。

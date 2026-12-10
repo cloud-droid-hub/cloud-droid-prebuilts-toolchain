@@ -324,7 +324,7 @@ func pack(ctx context.Context, spec source, name, dest string) (err error) {
 		return err
 	}
 	if bytes > 90*1024*1024 {
-		return errors.New("裁剪归档超过90MiB分片上限")
+		return errors.New("裁剪归档超过90MiB总大小上限")
 	}
 	if err := ctx.Err(); err != nil {
 		return err
@@ -335,7 +335,9 @@ func pack(ctx context.Context, spec source, name, dest string) (err error) {
 	if err := root.Sync(); err != nil {
 		return err
 	}
-	fmt.Printf("host=%s profile=%s before=%d after=%d files=%d removed=%d bytes=%d sha256=%x exit=0\n",
-		spec.Host, profile, rep.Before, rep.After, rep.Files, rep.Removed, bytes, hash.Sum(nil))
+	if _, err := fmt.Fprintf(os.Stdout, "host=%s profile=%s before=%d after=%d files=%d removed=%d bytes=%d sha256=%x exit=0\n",
+		spec.Host, profile, rep.Before, rep.After, rep.Files, rep.Removed, bytes, hash.Sum(nil)); err != nil {
+		return err
+	}
 	return nil
 }

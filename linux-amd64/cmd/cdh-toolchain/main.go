@@ -75,7 +75,10 @@ func runSelect(ctx context.Context, args []string, stdout, stderr io.Writer, spe
 		fmt.Fprintf(stderr, "select failed: %v\n", err)
 		return 1
 	}
-	fmt.Fprintln(stdout, selected)
+	if _, err := fmt.Fprintln(stdout, selected); err != nil {
+		fmt.Fprintf(stderr, "select output failed: %v\n", err)
+		return 1
+	}
 	return 0
 }
 
@@ -94,7 +97,10 @@ func runInstall(ctx context.Context, args []string, stdout, stderr io.Writer, sp
 			return 1
 		}
 	}
-	fmt.Fprintf(stdout, "installed %s\n", dest)
+	if _, err := fmt.Fprintf(stdout, "installed %s\n", dest); err != nil {
+		fmt.Fprintf(stderr, "install output failed: %v\n", err)
+		return 1
+	}
 	return 0
 }
 
@@ -107,7 +113,10 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, spec
 		fmt.Fprintf(stderr, "check failed: %v\n", err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "checked %s\n", dest)
+	if _, err := fmt.Fprintf(stdout, "checked %s\n", dest); err != nil {
+		fmt.Fprintf(stderr, "check output failed: %v\n", err)
+		return 1
+	}
 	return 0
 }
 
