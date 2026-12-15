@@ -21,7 +21,7 @@ func TestJDKCases(t *testing.T) {
 			arc.Name, arc.Dir, arc.Version = "JDK", "jdk21", "21.0.12.1+1"
 			arc.DataOnly, arc.Probes = true, nil
 			arc.Files = []catalog.FileCheck{{Path: "cdh-jdk-trim.txt", Size: int64(len(body)), SHA256: sumHex([]byte(body)), Want: []string{arc.Version}}}
-			dest := filepath.Join(t.TempDir(), "tools")
+			dest := filepath.Join(mkTmp(t), "tools")
 			old, backup := filepath.Join(dest, "jdk21"), filepath.Join(dest, "jdk21-original")
 			if err := os.MkdirAll(old, 0o755); err != nil {
 				t.Fatal(err)

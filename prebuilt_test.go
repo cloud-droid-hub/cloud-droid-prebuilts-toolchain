@@ -26,7 +26,7 @@ func tcCopy(t *testing.T, from, to string) {
 // tcTree构造只含revision所需入口的项目目录，组件仓默认没有Git元数据。
 func tcTree(t *testing.T) (string, string) {
 	t.Helper()
-	root := t.TempDir()
+	root := mkTmp(t)
 	tcCopy(t, "use-prebuilt.sh", filepath.Join(root, "toolchains", "use-prebuilt.sh"))
 	tcCopy(t, filepath.Join("..", "build", "git-worktree.sh"),
 		filepath.Join(root, "build", "git-worktree.sh"))
@@ -96,7 +96,7 @@ func TestTcRevGit(t *testing.T) {
 	runTcGit(t, repo, "config", "user.email", "tc@example.invalid")
 	runTcGit(t, repo, "add", "-A")
 	runTcGit(t, repo, "commit", "-q", "-m", "prebuilts")
-	bare := filepath.Join(t.TempDir(), "origin.git")
+	bare := filepath.Join(mkTmp(t), "origin.git")
 	if err := os.MkdirAll(bare, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +142,7 @@ func tcPinned(t *testing.T) (string, string, string) {
 		t.Fatal(err)
 	}
 	pin := strings.TrimSpace(string(out))
-	bare := filepath.Join(t.TempDir(), "origin.git")
+	bare := filepath.Join(mkTmp(t), "origin.git")
 	runTcGit(t, root, "init", "-q", "--bare", "-b", "main", "--template=", bare)
 	runTcGit(t, repo, "remote", "add", "origin", bare)
 	runTcGit(t, repo, "push", "-q", "-u", "origin", "main")

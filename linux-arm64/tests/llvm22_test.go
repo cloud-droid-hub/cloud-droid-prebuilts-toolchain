@@ -117,7 +117,7 @@ func TestLLVM22Tools(t *testing.T) {
 
 func TestLLVM22Load(t *testing.T) {
 	root := llvm22Root(t)
-	work := t.TempDir()
+	work := mkTmp(t)
 	source := filepath.Join(work, "load.c")
 	program := filepath.Join(work, "load")
 	body := `#include <dlfcn.h>
@@ -193,7 +193,7 @@ func (m llvm22Meta) Mode() os.FileMode { return os.ModeSymlink | 0o777 }
 func (m llvm22Meta) IsDir() bool       { return false }
 
 func TestLLVM22Path(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "llvm22")
+	root := filepath.Join(mkTmp(t), "llvm22")
 	if err := os.Mkdir(root, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -260,7 +260,7 @@ func TestLLVM22Copies(t *testing.T) {
 
 func TestLLVM22Run(t *testing.T) {
 	root := llvm22Root(t)
-	work := t.TempDir()
+	work := mkTmp(t)
 	for _, item := range []struct {
 		name string
 		tool string

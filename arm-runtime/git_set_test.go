@@ -32,7 +32,7 @@ func TestGitSet(t *testing.T) {
 			t.Fatalf("Git alias metadata: %v %s", err, out)
 		}
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	dest := filepath.Join(work, "sources")
 	args := []string{"git-set", "--dest", dest, "--work", work,
 		"--repo", "left=" + left, "--repo", "right=" + right,
@@ -71,7 +71,7 @@ func TestGitSet(t *testing.T) {
 
 func TestSetPaths(t *testing.T) {
 	src := gitSample(t)
-	work := t.TempDir()
+	work := mkTmp(t)
 	dest := filepath.Join(work, "sources")
 	for _, args := range [][]string{
 		{"--repo", "../outside=" + src},

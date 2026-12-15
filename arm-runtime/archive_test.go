@@ -43,7 +43,7 @@ func sampleTar(t *testing.T, list []sample) []byte {
 
 func testTree(t *testing.T) *tarTree {
 	t.Helper()
-	tree, err := newTree(t.TempDir())
+	tree, err := newTree(mkTmp(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestRustOnly(t *testing.T) {
 	if err := tree.readTar(bytes.NewReader(data), rustKeep); err != nil {
 		t.Fatal(err)
 	}
-	dest := filepath.Join(t.TempDir(), "std")
+	dest := filepath.Join(mkTmp(t), "std")
 	if err := tree.emit(dest, rustPrefix); err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +95,7 @@ func TestFlatLib(t *testing.T) {
 	if err := tree.readTar(bytes.NewReader(data), debKeep); err != nil {
 		t.Fatal(err)
 	}
-	dest := filepath.Join(t.TempDir(), "root")
+	dest := filepath.Join(mkTmp(t), "root")
 	if err := tree.emit(dest, ""); err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +142,7 @@ func TestBadTargets(t *testing.T) {
 			if err := tree.readTar(bytes.NewReader(data), debKeep); err != nil {
 				t.Fatal(err)
 			}
-			if err := tree.emit(filepath.Join(t.TempDir(), "root"), ""); err == nil {
+			if err := tree.emit(filepath.Join(mkTmp(t), "root"), ""); err == nil {
 				t.Fatal("invalid alias target was accepted")
 			}
 		})
@@ -158,7 +158,7 @@ func TestDirAlias(t *testing.T) {
 	if err := tree.readTar(bytes.NewReader(data), debKeep); err != nil {
 		t.Fatal(err)
 	}
-	dest := filepath.Join(t.TempDir(), "root")
+	dest := filepath.Join(mkTmp(t), "root")
 	if err := tree.emit(dest, ""); err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +175,7 @@ type linkInfo struct {
 func (info linkInfo) Sys() any { return &syscall.Stat_t{Nlink: 2} }
 
 func TestMultiLink(t *testing.T) {
-	name := filepath.Join(t.TempDir(), "plain")
+	name := filepath.Join(mkTmp(t), "plain")
 	if err := os.WriteFile(name, []byte("data"), 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -21,7 +21,7 @@ func TestHardAlias(t *testing.T) {
 	if err := tree.readTar(bytes.NewReader(data), debKeep); err != nil {
 		t.Fatal(err)
 	}
-	dest := filepath.Join(t.TempDir(), "root")
+	dest := filepath.Join(mkTmp(t), "root")
 	if err := tree.emit(dest, ""); err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestHardBad(t *testing.T) {
 			})
 			err := tree.readTar(bytes.NewReader(data), debKeep)
 			if err == nil {
-				err = tree.emit(filepath.Join(t.TempDir(), "root"), "")
+				err = tree.emit(filepath.Join(mkTmp(t), "root"), "")
 			}
 			if err == nil {
 				t.Fatal("越界、空目标、缺项、循环或目录硬链接被接受", link)

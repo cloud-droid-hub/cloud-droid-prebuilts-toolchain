@@ -22,7 +22,7 @@ func sdkSample(t *testing.T) (catalog.Spec, string, string) {
 	arc.Name, arc.Dir, arc.Version = "Android SDK", "sdkapp37", "37.0.0"
 	arc.DataOnly, arc.Probes = true, nil
 	arc.Files = []catalog.FileCheck{{Path: "full-sdk.txt", Size: int64(len(body)), SHA256: sumHex([]byte(body)), Want: []string{arc.Version}}}
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}

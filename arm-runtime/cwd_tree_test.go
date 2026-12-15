@@ -199,7 +199,7 @@ func TestSourceFail(t *testing.T) {
 
 func newTestRoot(t *testing.T) (string, string) {
 	t.Helper()
-	base := t.TempDir()
+	base := mkTmp(t)
 	if err := os.Chmod(base, 0o755); err != nil {
 		t.Fatal(err)
 	}

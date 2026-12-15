@@ -16,14 +16,15 @@ llvm22-check --host <darwin-arm64|linux-arm64|linux-amd64> \
 
 正式`install.RunTo/Check`通过后，检查原生二进制架构，使用安装目录内成对的Clang/LLD编译并运行C、带异常的C++和静态库链接程序，调用LLVM归档与二进制工具，实际`dlopen` libclang。Linux的`LIBCLANG_PATH`固定为本次安装的真实`llvm22/lib/cdh`；macOS使用`llvm22/lib`与`xcrun`定位的SDK。不会运行其它宿主架构的编译器或目标程序，也不安装系统依赖。
 
-使用仓内登记Go 1.27.3构建，`TMPDIR`、`GOTMPDIR`指向组件`build/test-tmp/`，Go缓存同样置于组件`build/`。Linux amd64构建示例，工作目录为本组件根目录，`GO_BIN`必须指向登记Go：
+使用仓内登记Go 1.27.3构建，`TMPDIR`、`GOTMPDIR`指向主仓`output/target/common/tmp/`，Go缓存置于主仓`output/target/common/intermediates/`。Linux amd64构建示例，工作目录为本组件根目录，`GO_BIN`必须指向登记Go：
 
 ```sh
-rtk proxy env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local \
-  TMPDIR="$PWD/build/test-tmp" GOTMPDIR="$PWD/build/test-tmp" \
-  GOCACHE="$PWD/build/go-cache" GOMODCACHE="$PWD/build/go-mod-cache" \
+env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local \
+  TMPDIR="$PWD/../output/target/common/tmp" GOTMPDIR="$PWD/../output/target/common/tmp" \
+  GOCACHE="$PWD/../output/target/common/intermediates/go-cache-darwin-arm64" \
+  GOMODCACHE="$PWD/../output/target/common/intermediates/go-mod-cache-darwin-arm64" \
   "$GO_BIN" -C tools/llvm22-check build -mod=readonly -trimpath \
-  -o "$PWD/build/llvm22-check/llvm22-check-linux-amd64" .
+  -o "$PWD/../output/target/common/tmp/llvm22-check-linux-amd64" .
 ```
 
 小范围测试包含真实小型归档安装、摘要变化拒绝、目录保护、架构检查与输出失败；链接拒绝使用归档元数据或文件信息注入，不实际创建链接。这些测试与交叉编译工具自身不代表真实LLVM候选已完成Linux原生验收。

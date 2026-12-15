@@ -47,7 +47,7 @@ func TestPayloads(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := filepath.Dir(work)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := install.Run(context.Background(), repo, dest, catalog.Current()); err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestLLVM22(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := filepath.Dir(work)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	spec := payloadSpec(t, "llvm22")
 	if err := install.Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
@@ -135,7 +135,7 @@ func TestLLVM22(t *testing.T) {
 	if !filepath.IsAbs(sdk) {
 		t.Fatalf("macOS SDK path=%q", sdk)
 	}
-	probeDir := t.TempDir()
+	probeDir := mkTmp(t)
 	for _, probe := range []struct {
 		name string
 		ext  string
@@ -175,7 +175,7 @@ func TestNDK29(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := filepath.Dir(work)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := install.Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -292,7 +292,7 @@ func TestNDK29(t *testing.T) {
 	if machCount < 3 || elfCount == 0 {
 		t.Fatalf("Mach-O=%d ELF=%d", machCount, elfCount)
 	}
-	probeDir := t.TempDir()
+	probeDir := mkTmp(t)
 	for _, probe := range []struct {
 		name string
 		ext  string

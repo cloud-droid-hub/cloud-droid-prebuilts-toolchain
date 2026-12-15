@@ -62,7 +62,7 @@ func TestSpace(t *testing.T) {
 }
 
 func TestNewFiles(t *testing.T) {
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	name := filepath.Join(dir, "source.c")
 	if err := writeNew(name, "original"); err != nil {
 		t.Fatal(err)
@@ -110,7 +110,7 @@ func TestHost(t *testing.T) {
 }
 
 func TestKeepDirs(t *testing.T) {
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	mark := filepath.Join(dir, "keep")
 	if err := os.WriteFile(mark, []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)

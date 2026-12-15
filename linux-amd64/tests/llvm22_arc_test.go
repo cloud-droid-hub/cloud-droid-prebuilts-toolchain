@@ -137,7 +137,7 @@ func TestLLVM22Split(t *testing.T) {
 	}
 	data := packed.Bytes()
 	archive := catalog.Archive{SHA256: fmt.Sprintf("%x", sha256.Sum256(data))}
-	repo := t.TempDir()
+	repo := mkTmp(t)
 	for i, body := range [][]byte{data[:len(data)/2], data[len(data)/2:]} {
 		name := fmt.Sprintf("sample.tar.xz.part-%03d", i)
 		if err := os.WriteFile(filepath.Join(repo, name), body, 0o644); err != nil {

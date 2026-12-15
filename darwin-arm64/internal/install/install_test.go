@@ -30,7 +30,7 @@ import (
 
 func TestInstall(t *testing.T) {
 	spec, repo := makeSample(t)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +48,7 @@ func TestInstall(t *testing.T) {
 
 func TestOneDelete(t *testing.T) {
 	spec, repo := makeMany(t, 3)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestOneDelete(t *testing.T) {
 
 func TestManyDelete(t *testing.T) {
 	spec, repo := makeMany(t, 4)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ func TestManyDelete(t *testing.T) {
 func TestInterrupt(t *testing.T) {
 	t.Setenv("CDH_TOOLCHAIN_PROGRESS_INTERVAL", "1h")
 	spec, repo := makeMany(t, 3)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	match := fmt.Sprintf("component=%q index=2 total=3 remaining=1 elapsed_seconds=0 state=installing", spec.Archives[1].Name)
@@ -111,7 +111,7 @@ func TestInterrupt(t *testing.T) {
 
 func TestCancelEdge(t *testing.T) {
 	spec, repo := makeMany(t, 1)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	ctx := &stopCtx{Context: context.Background(), limit: 4, done: make(chan struct{})}
 	err := Run(ctx, repo, dest, spec)
 	if !errors.Is(err, context.Canceled) {
@@ -126,10 +126,10 @@ func TestCancelEdge(t *testing.T) {
 func TestRootSwap(t *testing.T) {
 	t.Setenv("CDH_TOOLCHAIN_PROGRESS_INTERVAL", "1h")
 	spec, repo := makeMany(t, 1)
-	parent := t.TempDir()
+	parent := mkTmp(t)
 	dest := filepath.Join(parent, "tools")
 	moved := filepath.Join(parent, "tools-moved")
-	outside := t.TempDir()
+	outside := mkTmp(t)
 	if err := os.Mkdir(dest, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -148,7 +148,7 @@ func TestRootSwap(t *testing.T) {
 
 func TestSourceSwap(t *testing.T) {
 	spec, repo := makeMany(t, 1)
-	parent := t.TempDir()
+	parent := mkTmp(t)
 	dest := filepath.Join(parent, "tools")
 	ctx := &sourceSwap{
 		Context: context.Background(), parent: dest, dir: spec.Archives[0].Dir,
@@ -168,12 +168,12 @@ func TestSourceSwap(t *testing.T) {
 
 func TestProbeSwap(t *testing.T) {
 	spec, repo := makeSample(t)
-	parent := t.TempDir()
+	parent := mkTmp(t)
 	dest := filepath.Join(parent, "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
-	outside := t.TempDir()
+	outside := mkTmp(t)
 	probeDir := filepath.Join(outside, spec.Archives[0].Dir, "bin")
 	if err := os.MkdirAll(probeDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -201,7 +201,7 @@ func TestProbeSwap(t *testing.T) {
 
 func TestUnsafeParent(t *testing.T) {
 	spec, repo := makeMany(t, 1)
-	parent := t.TempDir()
+	parent := mkTmp(t)
 	if err := os.Chmod(parent, 0o777); err != nil {
 		t.Fatal(err)
 	}
@@ -216,7 +216,7 @@ func TestUnsafeParent(t *testing.T) {
 
 func TestGroupParent(t *testing.T) {
 	spec, repo := makeMany(t, 1)
-	parent := t.TempDir()
+	parent := mkTmp(t)
 	if err := os.Chmod(parent, 0o775); err != nil {
 		t.Fatal(err)
 	}
@@ -231,8 +231,8 @@ func TestGroupParent(t *testing.T) {
 
 func TestParentLink(t *testing.T) {
 	spec, repo := makeMany(t, 1)
-	base := t.TempDir()
-	real := t.TempDir()
+	base := mkTmp(t)
+	real := mkTmp(t)
 	parent := filepath.Join(real, "existing")
 	if err := os.Mkdir(parent, 0o755); err != nil {
 		t.Fatal(err)
@@ -265,7 +265,7 @@ func TestMountFix(t *testing.T) {
 
 func TestOwnedMount(t *testing.T) {
 	spec, repo := makeMany(t, 1)
-	base := t.TempDir()
+	base := mkTmp(t)
 	name := base
 	found := false
 	mount := ""
@@ -368,7 +368,7 @@ func TestParentMode(t *testing.T) {
 }
 
 func TestSafeCleanup(t *testing.T) {
-	parent := t.TempDir()
+	parent := mkTmp(t)
 	work := filepath.Join(parent, ".cdh-toolchain-work")
 	original := filepath.Join(work, "component", "payload")
 	if err := os.MkdirAll(original, 0o755); err != nil {
@@ -409,7 +409,7 @@ func TestSafeCleanup(t *testing.T) {
 
 func TestKeepInvalid(t *testing.T) {
 	spec, repo := makeMany(t, 2)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -440,7 +440,7 @@ func TestKeepInvalid(t *testing.T) {
 func TestProgress(t *testing.T) {
 	t.Setenv("CDH_TOOLCHAIN_PROGRESS_INTERVAL", "1h")
 	spec, repo := makeMany(t, 2)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	var output bytes.Buffer
 	if err := RunTo(context.Background(), repo, dest, spec, &output); err != nil {
 		t.Fatal(err)
@@ -467,7 +467,7 @@ func TestProgress(t *testing.T) {
 func TestHeartbeat(t *testing.T) {
 	t.Setenv("CDH_TOOLCHAIN_PROGRESS_INTERVAL", "1ms")
 	useLocalTmp(t)
-	base := t.TempDir()
+	base := mkTmp(t)
 	gate, done := filepath.Join(base, "gate"), filepath.Join(base, "done")
 	if err := syscall.Mkfifo(gate, 0o644); err != nil {
 		t.Fatal(err)
@@ -525,7 +525,7 @@ func TestHeartbeat(t *testing.T) {
 func TestBadInterval(t *testing.T) {
 	t.Setenv("CDH_TOOLCHAIN_PROGRESS_INTERVAL", "invalid")
 	spec, repo := makeMany(t, 1)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := RunTo(context.Background(), repo, dest, spec, io.Discard); err == nil {
 		t.Fatal("非法进度间隔未被拒绝")
 	}
@@ -539,7 +539,7 @@ func TestFileCheck(t *testing.T) {
 	spec.Archives[0].Files = []catalog.FileCheck{{
 		Path: "README.md", Size: 7, SHA256: sumHex([]byte("sample\n")), Want: []string{"sample"},
 	}}
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -558,7 +558,7 @@ func TestFileLink(t *testing.T) {
 	spec.Archives[0].Files = []catalog.FileCheck{{
 		Path: "go-link", Size: int64(len("bin/go")), SHA256: sumHex(script), Want: []string{"go1.27.3"},
 	}}
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err == nil {
 		t.Fatal("linked identity file accepted")
 	}
@@ -572,7 +572,7 @@ func TestIdLink(t *testing.T) {
 			spec.Archives[0].Files = []catalog.FileCheck{{
 				Path: "bin/go", Size: int64(len(body)), SHA256: sumHex(body),
 			}}
-			dest := filepath.Join(t.TempDir(), "tools")
+			dest := filepath.Join(mkTmp(t), "tools")
 			if err := Run(context.Background(), repo, dest, spec); err != nil {
 				t.Fatal(err)
 			}
@@ -616,7 +616,7 @@ func TestFileOnly(t *testing.T) {
 	spec.Archives[0].Files = []catalog.FileCheck{{
 		Path: "bin/go", Size: int64(len(script)), SHA256: sumHex(script), Want: []string{"go1.27.3"},
 	}}
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -632,7 +632,7 @@ func TestFileParent(t *testing.T) {
 	spec.Archives[0].Files = []catalog.FileCheck{{
 		Path: "meta/id", Size: int64(len(data)), SHA256: sumHex([]byte(data)), Want: []string{"identity"},
 	}}
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -640,7 +640,7 @@ func TestFileParent(t *testing.T) {
 	if err := os.RemoveAll(meta); err != nil {
 		t.Fatal(err)
 	}
-	outside := t.TempDir()
+	outside := mkTmp(t)
 	if err := os.WriteFile(filepath.Join(outside, "id"), []byte(data), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -654,7 +654,7 @@ func TestFileParent(t *testing.T) {
 
 func TestModuleFence(t *testing.T) {
 	spec, repo := makeSample(t)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -672,7 +672,7 @@ func TestInstallXZ(t *testing.T) {
 	spec, repo := makePack(t, []tarItem{{header: tar.Header{
 		Name: "payload/bin/go", Typeflag: tar.TypeReg, Mode: 0o700, Size: int64(len(script)),
 	}, data: script}}, catalog.TarXZ)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -690,14 +690,14 @@ func TestBadPart(t *testing.T) {
 	if err := os.WriteFile(part, content, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := Run(context.Background(), repo, filepath.Join(t.TempDir(), "tools"), spec); err == nil {
+	if err := Run(context.Background(), repo, filepath.Join(mkTmp(t), "tools"), spec); err == nil {
 		t.Fatal("摘要错误的分片未被拒绝")
 	}
 }
 
 func TestPartParent(t *testing.T) {
 	spec, repo := makeSample(t)
-	outside := t.TempDir()
+	outside := mkTmp(t)
 	moved := filepath.Join(outside, "payload")
 	if err := os.Rename(filepath.Join(repo, "payload"), moved); err != nil {
 		t.Fatal(err)
@@ -705,7 +705,7 @@ func TestPartParent(t *testing.T) {
 	if err := os.Symlink(moved, filepath.Join(repo, "payload")); err != nil {
 		t.Fatal(err)
 	}
-	if err := Run(context.Background(), repo, filepath.Join(t.TempDir(), "tools"), spec); err == nil {
+	if err := Run(context.Background(), repo, filepath.Join(mkTmp(t), "tools"), spec); err == nil {
 		t.Fatal("分片父目录链接未被拒绝")
 	}
 }
@@ -733,7 +733,7 @@ func TestPartSwap(t *testing.T) {
 func TestArchiveSum(t *testing.T) {
 	spec, repo := makeSample(t)
 	spec.Archives[0].SHA256 = strings.Repeat("0", 64)
-	if err := Run(context.Background(), repo, filepath.Join(t.TempDir(), "tools"), spec); err == nil {
+	if err := Run(context.Background(), repo, filepath.Join(mkTmp(t), "tools"), spec); err == nil {
 		t.Fatal("完整归档摘要错误未被拒绝")
 	}
 }
@@ -763,7 +763,7 @@ func TestLinkChain(t *testing.T) {
 }
 
 func TestCaseAlias(t *testing.T) {
-	caseRoot := t.TempDir()
+	caseRoot := mkTmp(t)
 	lower := filepath.Join(caseRoot, "lowercase")
 	if err := os.Mkdir(lower, 0o755); err != nil {
 		t.Fatal(err)
@@ -781,7 +781,7 @@ func TestCaseAlias(t *testing.T) {
 		{header: tar.Header{Name: "payload/bin/go", Typeflag: tar.TypeReg, Mode: 0o755, Size: int64(len(script))}, data: script},
 	}
 	spec, repo := makeSpec(t, entries)
-	if err := Run(context.Background(), repo, filepath.Join(t.TempDir(), "tools"), spec); err == nil {
+	if err := Run(context.Background(), repo, filepath.Join(mkTmp(t), "tools"), spec); err == nil {
 		t.Fatal("归档物理路径别名未被拒绝")
 	}
 }
@@ -809,7 +809,7 @@ func TestBadHost(t *testing.T) {
 	} else {
 		spec.Host = "linux-amd64"
 	}
-	if err := Run(context.Background(), repo, filepath.Join(t.TempDir(), "tools"), spec); err == nil {
+	if err := Run(context.Background(), repo, filepath.Join(mkTmp(t), "tools"), spec); err == nil {
 		t.Fatal("错误宿主分支未被拒绝")
 	}
 }
@@ -818,7 +818,7 @@ func TestBadMachine(t *testing.T) {
 	spec, repo := makeSample(t)
 	spec.Archives[0].DataOnly = false
 	spec.Archives[0].Probes[0].Machine = testMachine()
-	if err := Run(context.Background(), repo, filepath.Join(t.TempDir(), "tools"), spec); err == nil {
+	if err := Run(context.Background(), repo, filepath.Join(mkTmp(t), "tools"), spec); err == nil {
 		t.Fatal("脚本被接受为宿主原生程序")
 	}
 }
@@ -855,7 +855,7 @@ func TestFatMach(t *testing.T) {
 	binary.BigEndian.PutUint32(fat[20:24], uint32(len(thin)))
 	binary.BigEndian.PutUint32(fat[24:28], 12)
 	copy(fat[offset:], thin)
-	path := filepath.Join(t.TempDir(), "fat-mach")
+	path := filepath.Join(mkTmp(t), "fat-mach")
 	if err := os.WriteFile(path, fat, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -866,7 +866,7 @@ func TestFatMach(t *testing.T) {
 
 func TestModeMask(t *testing.T) {
 	spec, repo := makeSample(t)
-	root := t.TempDir()
+	root := mkTmp(t)
 	oldMask := syscall.Umask(0o111)
 	defer syscall.Umask(oldMask)
 	dest := filepath.Join(root, "tools")
@@ -881,7 +881,7 @@ func TestModeMask(t *testing.T) {
 func TestOldKeep(t *testing.T) {
 	spec, repo := makeSample(t)
 	spec.Archives[0].Probes[0].Want = []string{"go1.27.3", "never-present"}
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := os.MkdirAll(dest, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -903,7 +903,7 @@ func TestOldKeep(t *testing.T) {
 
 func TestOldKeepExtra(t *testing.T) {
 	spec, repo := makeSample(t)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := os.MkdirAll(dest, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -947,7 +947,7 @@ func TestRepoParent(t *testing.T) {
 
 func TestRepoCase(t *testing.T) {
 	spec, repo := makeSample(t)
-	parent := t.TempDir()
+	parent := mkTmp(t)
 	lower := filepath.Join(parent, "lowercase")
 	if err := os.Rename(repo, lower); err != nil {
 		t.Fatal(err)
@@ -973,7 +973,7 @@ func TestRepoCase(t *testing.T) {
 
 func TestProbeLink(t *testing.T) {
 	spec, repo := makeSample(t)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -981,7 +981,7 @@ func TestProbeLink(t *testing.T) {
 	if err := os.Remove(program); err != nil {
 		t.Fatal(err)
 	}
-	outside := filepath.Join(t.TempDir(), "outside-go")
+	outside := filepath.Join(mkTmp(t), "outside-go")
 	if err := os.WriteFile(outside, []byte("#!/bin/sh\necho go1.27.3\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -1005,7 +1005,7 @@ func TestProbeArg0(t *testing.T) {
 	spec.Archives[0].Probes[0] = catalog.Probe{
 		Path: "bin/mode-link", Want: []string{"go1.27.3", "mode-link"}, Machine: testMachine(),
 	}
-	if err := Run(context.Background(), repo, filepath.Join(t.TempDir(), "tools"), spec); err != nil {
+	if err := Run(context.Background(), repo, filepath.Join(mkTmp(t), "tools"), spec); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -1024,7 +1024,7 @@ func TestProbeRelLink(t *testing.T) {
 	spec.Archives[0].Probes = []catalog.Probe{{
 		Path: "bin/link", Want: []string{"go1.27.3 link"}, Machine: testMachine(),
 	}}
-	if err := Run(context.Background(), repo, filepath.Join(t.TempDir(), "tools"), spec); err != nil {
+	if err := Run(context.Background(), repo, filepath.Join(mkTmp(t), "tools"), spec); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -1037,13 +1037,13 @@ func TestProbeCancel(t *testing.T) {
 		{header: tar.Header{Name: "payload/bin/wait", Typeflag: tar.TypeReg, Mode: 0o755, Size: int64(len(script))}, data: script},
 	}
 	spec, repo := makeSpec(t, items)
-	marker := filepath.Join(t.TempDir(), "ready")
+	marker := filepath.Join(mkTmp(t), "ready")
 	spec.Archives[0].Probes = []catalog.Probe{{
 		Path: "bin/wait", Want: []string{"go1.27.3", "ready"}, Machine: catalog.Script, Env: []string{"READY=" + marker},
 	}}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	done := make(chan error, 1)
 	go func() {
 		done <- Run(ctx, repo, dest, spec)
@@ -1081,7 +1081,7 @@ func TestProbeCancel(t *testing.T) {
 
 func buildArg0(t *testing.T) []byte {
 	t.Helper()
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	source := filepath.Join(dir, "main.go")
 	code := "package main\nimport (\"fmt\"; \"os\"; \"path/filepath\")\nfunc main(){fmt.Println(\"go1.27.3\", filepath.Base(os.Args[0]))}\n"
 	if err := os.WriteFile(source, []byte(code), 0o644); err != nil {
@@ -1100,7 +1100,7 @@ func buildArg0(t *testing.T) []byte {
 }
 
 func TestSwapDirs(t *testing.T) {
-	root := t.TempDir()
+	root := mkTmp(t)
 	left := filepath.Join(root, "left")
 	right := filepath.Join(root, "right")
 	if err := os.Mkdir(left, 0o755); err != nil {
@@ -1155,7 +1155,7 @@ func makeMany(t *testing.T, count int) (catalog.Spec, string) {
 
 func makeSized(t *testing.T, sizes []int) (catalog.Spec, string) {
 	t.Helper()
-	repo := t.TempDir()
+	repo := mkTmp(t)
 	spec := catalog.Spec{Host: runtime.GOOS + "-" + runtime.GOARCH, Ready: true}
 	for index, size := range sizes {
 		name := fmt.Sprintf("Tool %d", index+1)
@@ -1383,7 +1383,7 @@ func makePack(t *testing.T, entries []tarItem, format catalog.Format) (catalog.S
 	if err := pack.Close(); err != nil {
 		t.Fatal(err)
 	}
-	repo := t.TempDir()
+	repo := mkTmp(t)
 	cut := data.Len() / 2
 	partData := [][]byte{data.Bytes()[:cut], data.Bytes()[cut:]}
 	parts := make([]catalog.Part, 0, len(partData))
@@ -1431,7 +1431,7 @@ func wantReject(t *testing.T, spec catalog.Spec, repo string) {
 	if err := catalog.Valid(spec); err != nil {
 		t.Fatalf("测试目录无效: %v", err)
 	}
-	if err := Run(context.Background(), repo, filepath.Join(t.TempDir(), "tools"), spec); err == nil {
+	if err := Run(context.Background(), repo, filepath.Join(mkTmp(t), "tools"), spec); err == nil {
 		t.Fatal("危险归档未被拒绝")
 	}
 }
@@ -1477,7 +1477,7 @@ func (out *finalLinkOut) Write(data []byte) (int, error) {
 func TestFinalLink(t *testing.T) {
 	useLocalTmp(t)
 	spec, repo := makeMany(t, 1)
-	base := t.TempDir()
+	base := mkTmp(t)
 	parent := filepath.Join(base, "parent")
 	if err := os.Mkdir(parent, 0o755); err != nil {
 		t.Fatal(err)
@@ -1551,7 +1551,7 @@ func (ctx *compSwapCtx) swap() {
 func TestCompSwap(t *testing.T) {
 	useLocalTmp(t)
 	spec, repo := makeMany(t, 1)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	ctx := &compSwapCtx{
 		Context: context.Background(),
 		dest:    dest,
@@ -1604,13 +1604,13 @@ func (ctx *probeRaceCtx) state() (bool, error) {
 func TestProbeRace(t *testing.T) {
 	useLocalTmp(t)
 	spec, repo := makeSample(t)
-	mark := filepath.Join(t.TempDir(), "mark")
+	mark := filepath.Join(mkTmp(t), "mark")
 	spec.Archives[0].Probes[0].Env = []string{"MARK=" + mark}
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
-	outside := t.TempDir()
+	outside := mkTmp(t)
 	evil := "#!/bin/sh\n: > \"$MARK\"\necho go1.27.3\n"
 	if err := os.WriteFile(filepath.Join(outside, "go"), []byte(evil), 0o755); err != nil {
 		t.Fatal(err)
@@ -1642,7 +1642,7 @@ func TestFIFOFast(t *testing.T) {
 	useLocalTmp(t)
 	if os.Getenv("CDH_FIFO_CASE") == "1" {
 		spec, repo := makeMany(t, 1)
-		dest := filepath.Join(t.TempDir(), "tools")
+		dest := filepath.Join(mkTmp(t), "tools")
 		if err := os.Mkdir(dest, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -1670,25 +1670,12 @@ func TestFIFOFast(t *testing.T) {
 
 func useLocalTmp(t *testing.T) {
 	t.Helper()
-	cwd, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
-	tmp, err := os.MkdirTemp(cwd, ".install-test-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if err := os.RemoveAll(tmp); err != nil {
-			t.Errorf("remove local temp: %v", err)
-		}
-	})
-	t.Setenv("TMPDIR", tmp)
+	t.Setenv("TMPDIR", mkTmp(t))
 }
 
 func TestMkdirRace(t *testing.T) {
 	useLocalTmp(t)
-	base := t.TempDir()
+	base := mkTmp(t)
 	root, err := openRoot(base)
 	if err != nil {
 		t.Fatal(err)
@@ -1725,7 +1712,7 @@ func TestUnpackPerms(t *testing.T) {
 		{header: tar.Header{Name: "payload/rodir/note.txt", Typeflag: tar.TypeReg, Mode: 0o444, Size: 2}, data: "ok"},
 	})
 	spec, repo := makePack(t, items, catalog.TarGzip)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}

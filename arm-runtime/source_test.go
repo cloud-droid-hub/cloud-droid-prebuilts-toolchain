@@ -12,7 +12,7 @@ import (
 )
 
 func TestSourceData(t *testing.T) {
-	root := t.TempDir()
+	root := mkTmp(t)
 	var buf bytes.Buffer
 	zip := gzip.NewWriter(&buf)
 	data := sampleTar(t, []sample{{"source/COPYING", tar.TypeReg, "", "license", 0o644}})

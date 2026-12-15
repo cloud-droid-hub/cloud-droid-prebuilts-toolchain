@@ -6,7 +6,7 @@ Go统一固定为`1.27.3`，默认安装到`go127/`。官方原包、大小、�
 
 本目录由`main`分支维护，发布Linux arm64使用的7个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、Ubuntu 26.04 LLVM 22.1.2、Android NDK r29目标输入、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。需要Rust 1.97.1时请切换至`with-rust`分支或历史标签`v0.23.0`。
 
-JDK的`jdk21-build-v1`包为75957224字节、1卷，安装目录为`jdk21/`。完整上游包为205641175字节；保留完整运行模块与构建程序，移除`jmods/`、`man/`和`lib/src.zip`，保留JNI头文件及全部许可证。主仓`toolchains/jdk-trim/`负责固定输入、自动裁剪和字节重放核验。制品在macOSarm64生成和核验，本轮未在Linuxarm64执行。
+JDK的`jdk21-build-v1`包为75957224字节、1卷，安装目录为`jdk21/`。完整上游包为205641175字节；保留完整运行模块与构建程序，移除`jmods/`、`man/`和`lib/src.zip`，保留JNI头文件及全部许可证。主仓`toolchains/jdk-trim/`负责固定输入、自动裁剪和字节重放核验。制品在macOS arm64生成和核验，尚未在Linux arm64原生执行。
 
 NDK不包含Google发布的Linux amd64宿主程序。Android arm64编译使用同目录LLVM 22、NDK sysroot和Clang 21 resource目录，不得把NDK根交给要求`ndk-build`的旧入口。
 
@@ -45,7 +45,7 @@ Android编译需传入`--target=aarch64-linux-android<API>`、`--rtlib=compiler-
 
 ## LLVM22归档范围
 
-LLVM22.1.2保留以下35个工具入口、已有Clang resource、共享库、CMake元数据和`lib/cdh/LICENSES/`中的27份许可证及来源说明。裁掉58个项目未使用的分析或辅助工具；LLVM19及其它工具链不变。
+LLVM22.1.2保留以下35个工具入口、已有Clang resource、共享库、CMake元数据和`lib/cdh/LICENSES/`中的27份许可证及来源说明。裁掉58个项目未使用的分析或辅助工具。
 
 ```text
 clang clang++ clang-22 clang-cpp clang-scan-deps dsymutil

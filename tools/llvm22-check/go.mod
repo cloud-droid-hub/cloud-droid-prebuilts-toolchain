@@ -7,6 +7,12 @@ require (
 	github.com/ulikunitz/xz v0.5.16
 )
 
-require golang.org/x/sys v0.48.0 // indirect
+require (
+	github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/rehome v0.0.0 // indirect
+	golang.org/x/sys v0.48.0 // indirect
+)
 
-replace github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain => ../../darwin-arm64
+replace (
+	github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain => ../../darwin-arm64
+	github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/rehome => ../../rehome
+)

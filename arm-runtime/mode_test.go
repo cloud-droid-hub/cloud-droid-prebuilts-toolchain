@@ -17,7 +17,7 @@ func TestArmModes(t *testing.T) {
 	for _, kind := range []string{"source", "git"} {
 		for _, mask := range []int{0o022, 0o077} {
 			t.Run(fmt.Sprintf("%s/%03o", kind, mask), func(t *testing.T) {
-				root := t.TempDir()
+				root := mkTmp(t)
 				items := []sample{
 					{"sub/data.txt", tar.TypeReg, "", "content", 0o600},
 					{"bin/tool", tar.TypeReg, "", "#!/bin/sh\n", 0o500},

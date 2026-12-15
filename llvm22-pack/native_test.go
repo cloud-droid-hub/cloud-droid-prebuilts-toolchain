@@ -130,7 +130,7 @@ func TestNativeAlias(t *testing.T) {
 	if err := archNative(filepath.Join(root, "bin", link)); err != nil {
 		t.Fatal(err)
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	source := filepath.Join(work, "load.c")
 	program := filepath.Join(work, "load")
 	body := `#include <dlfcn.h>

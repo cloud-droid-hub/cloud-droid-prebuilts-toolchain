@@ -14,7 +14,7 @@ import (
 )
 
 func TestCopyCLI(t *testing.T) {
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	input := filepath.Join(dir, "input.tar.xz")
 	heads := []tar.Header{
 		{Name: "llvm", Typeflag: tar.TypeDir, Mode: 0o755},

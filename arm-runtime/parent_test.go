@@ -39,7 +39,7 @@ func testCacheModes(t *testing.T, parentMode bool) {
 							t.Fatal(err)
 						}
 					}
-					work := t.TempDir()
+					work := mkTmp(t)
 					parent := filepath.Join(work, "codec2-android15")
 					dest := filepath.Join(parent, "source-local")
 					args := []string{"git", "--src", src, "--dest", dest}
@@ -197,7 +197,7 @@ func TestSwapRO(t *testing.T) {
 
 func nativeSwap(t *testing.T, nested bool) {
 	t.Helper()
-	work := t.TempDir()
+	work := mkTmp(t)
 	newName := "new"
 	if nested {
 		if err := os.Mkdir(filepath.Join(work, "candidate"), 0o755); err != nil {
@@ -306,7 +306,7 @@ func parentReadOnly(t *testing.T, kind string, bad bool) {
 			t.Fatal(err)
 		}
 	}
-	parent := t.TempDir()
+	parent := mkTmp(t)
 	dest := filepath.Join(parent, "source-local")
 	args := []string{"git", "--src", src, "--dest", dest}
 	rel := "source.txt"
@@ -384,7 +384,7 @@ func parentReadOnly(t *testing.T, kind string, bad bool) {
 
 func stderrRun(t *testing.T, args []string) (string, error) {
 	t.Helper()
-	file, err := os.OpenFile(filepath.Join(t.TempDir(), "stderr.txt"), os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o644)
+	file, err := os.OpenFile(filepath.Join(mkTmp(t), "stderr.txt"), os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		t.Fatal(err)
 	}

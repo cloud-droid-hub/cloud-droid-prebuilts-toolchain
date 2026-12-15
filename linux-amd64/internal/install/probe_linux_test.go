@@ -12,7 +12,7 @@ import (
 )
 
 func TestScriptPeer(t *testing.T) {
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	bin := filepath.Join(dir, "bin")
 	if err := os.Mkdir(bin, 0o755); err != nil {
 		t.Fatal(err)
@@ -56,7 +56,7 @@ func (ctx *scriptSwap) Done() <-chan struct{} {
 }
 
 func TestScriptSwap(t *testing.T) {
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	program := filepath.Join(dir, "tool")
 	replacement := filepath.Join(dir, "replacement")
 	marker := filepath.Join(dir, "executed")

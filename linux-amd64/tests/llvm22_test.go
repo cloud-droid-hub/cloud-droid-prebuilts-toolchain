@@ -99,7 +99,7 @@ func TestLLVM22Tools(t *testing.T) {
 
 func TestLLVM22Load(t *testing.T) {
 	root := llvm22Root(t)
-	work := t.TempDir()
+	work := mkTmp(t)
 	source := filepath.Join(work, "load.c")
 	program := filepath.Join(work, "load")
 	body := `#include <dlfcn.h>

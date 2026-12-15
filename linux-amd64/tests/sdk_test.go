@@ -35,7 +35,7 @@ func TestSDKFull(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tmp := t.TempDir()
+	tmp := mkTmp(t)
 	if err := os.Chmod(tmp, 0o700); err != nil {
 		t.Fatal(err)
 	}

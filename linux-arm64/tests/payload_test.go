@@ -51,7 +51,7 @@ func TestGo127(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := filepath.Dir(work)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := install.Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestGo127(t *testing.T) {
 	if machine != elf.EM_AARCH64 {
 		t.Fatalf("go machine=%v", machine)
 	}
-	probe := t.TempDir()
+	probe := mkTmp(t)
 	source := filepath.Join(probe, "main.go")
 	if err := os.WriteFile(source, []byte("package main\nfunc main() {}\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -137,7 +137,7 @@ func TestJDK21(t *testing.T) {
 	t.Setenv("JAVA_TOOL_OPTIONS", "-XX:InvalidCDHOption")
 	t.Setenv("_JAVA_OPTIONS", "-XX:InvalidCDHOption")
 	t.Setenv("JDK_JAVA_OPTIONS", "-XX:InvalidCDHOption")
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := install.Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -181,7 +181,7 @@ func TestJDK21(t *testing.T) {
 			t.Fatalf("JDK machine=%v", machine)
 		}
 	}
-	probe := t.TempDir()
+	probe := mkTmp(t)
 	source := filepath.Join(probe, "Probe.java")
 	body := "public class Probe { public static void main(String[] args) { System.out.println(\"jdk-ok\"); } }\n"
 	if err := os.WriteFile(source, []byte(body), 0o644); err != nil {
@@ -227,7 +227,7 @@ func TestLLVM22(t *testing.T) {
 	repo := filepath.Dir(work)
 	root := os.Getenv("CDH_LLVM22_TEST_ROOT")
 	if root == "" {
-		dest := filepath.Join(t.TempDir(), "tools")
+		dest := filepath.Join(mkTmp(t), "tools")
 		if err := install.Run(context.Background(), repo, dest, spec); err != nil {
 			t.Fatal(err)
 		}
@@ -345,7 +345,7 @@ func TestLLVM22(t *testing.T) {
 			t.Fatalf("clang dependencies=%s", output)
 		}
 	}
-	probe := t.TempDir()
+	probe := mkTmp(t)
 	object := filepath.Join(probe, "probe.o")
 	source := filepath.Join(probe, "probe.c")
 	if err := os.WriteFile(source, []byte("int probe(void) { return 7; }\n"), 0o644); err != nil {
@@ -413,7 +413,7 @@ func TestNDK29(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := filepath.Dir(work)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	if err := install.Run(context.Background(), repo, dest, spec); err != nil {
 		t.Fatal(err)
 	}
@@ -527,7 +527,7 @@ func TestNDK29(t *testing.T) {
 	if elfCount == 0 {
 		t.Fatal("NDK has no target ELF input")
 	}
-	probe := t.TempDir()
+	probe := mkTmp(t)
 	link := func(tool, source, program string, more ...string) {
 		t.Helper()
 		args := []string{

@@ -32,7 +32,7 @@ func TestLogShort(t *testing.T) {
 }
 
 func TestLogClosed(t *testing.T) {
-	f, err := newFile(filepath.Join(t.TempDir(), "closed"))
+	f, err := newFile(filepath.Join(mkTmp(t), "closed"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestMainLog(t *testing.T) {
 		t.Fatal(err)
 	}
 	cmd := exec.CommandContext(t.Context(), program, "-test.run=^TestMainLog$")
-	cmd.Env = append(os.Environ(), "CDH_LOG_FILE="+filepath.Join(t.TempDir(), "closed"))
+	cmd.Env = append(os.Environ(), "CDH_LOG_FILE="+filepath.Join(mkTmp(t), "closed"))
 	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError
 	if !errors.As(err, &exit) || exit.ExitCode() != 1 {

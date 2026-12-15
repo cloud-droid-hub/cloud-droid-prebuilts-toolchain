@@ -37,7 +37,7 @@ func TestAndroidSDK(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tmp := t.TempDir()
+	tmp := mkTmp(t)
 	if err := os.Chmod(tmp, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +62,7 @@ func TestAndroidSDK(t *testing.T) {
 		}
 		return string(out)
 	}
-	src := t.TempDir()
+	src := mkTmp(t)
 	files := map[string]string{
 		"AndroidManifest.xml": `<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="sample.sdk">` +
 			`<uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/><application android:label="@string/name"/></manifest>`,

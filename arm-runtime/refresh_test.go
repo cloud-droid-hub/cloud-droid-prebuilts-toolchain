@@ -18,7 +18,7 @@ func TestCopyRefresh(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				work := t.TempDir()
+				work := mkTmp(t)
 				dest := filepath.Join(work, "source-local")
 				args := []string{"git", "--src", src, "--dest", dest}
 				file := filepath.Join(dest, "source.txt")
@@ -120,7 +120,7 @@ func TestRefreshStop(t *testing.T) {
 	for _, kind := range []string{"valid", "alias", "locked", "source"} {
 		t.Run(kind, func(t *testing.T) {
 			src := gitSample(t)
-			work := t.TempDir()
+			work := mkTmp(t)
 			dest := filepath.Join(work, "source-local")
 			args := []string{"git", "--src", src, "--dest", dest}
 			if err := run(args); err != nil {

@@ -25,7 +25,7 @@ func fakeFree(t *testing.T, free uint64) *bytes.Buffer {
 
 func TestSpaceWarn(t *testing.T) {
 	out := fakeFree(t, 37196750848)
-	if err := spaceNeed(t.TempDir(), 0); err != nil {
+	if err := spaceNeed(mkTmp(t), 0); err != nil {
 		t.Fatalf("可用空间不足被当作错误返回: %v", err)
 	}
 	want := "警告：可用空间 37196750848 字节低于50GB下限，继续复制\n"
@@ -36,7 +36,7 @@ func TestSpaceWarn(t *testing.T) {
 
 func TestSpaceWrite(t *testing.T) {
 	out := fakeFree(t, 60<<30)
-	if err := spaceNeed(t.TempDir(), 20<<30); err != nil {
+	if err := spaceNeed(mkTmp(t), 20<<30); err != nil {
 		t.Fatalf("写入后不足50GB被当作错误返回: %v", err)
 	}
 	want := "警告：可用空间 64424509440 字节写入 21474836480 字节后低于50GB下限，继续复制\n"
@@ -47,7 +47,7 @@ func TestSpaceWrite(t *testing.T) {
 
 func TestSpaceEnough(t *testing.T) {
 	out := fakeFree(t, 80<<30)
-	if err := spaceNeed(t.TempDir(), 1<<30); err != nil {
+	if err := spaceNeed(mkTmp(t), 1<<30); err != nil {
 		t.Fatalf("空间充足仍返回错误: %v", err)
 	}
 	if out.Len() != 0 {
@@ -56,14 +56,14 @@ func TestSpaceEnough(t *testing.T) {
 }
 
 func TestSpaceStat(t *testing.T) {
-	missing := filepath.Join(t.TempDir(), "missing")
+	missing := filepath.Join(mkTmp(t), "missing")
 	if err := spaceNeed(missing, 0); err == nil {
 		t.Fatal("目录不存在时未返回读取失败")
 	}
 }
 
 func TestSourceLow(t *testing.T) {
-	root := t.TempDir()
+	root := mkTmp(t)
 	var buf bytes.Buffer
 	zip := gzip.NewWriter(&buf)
 	data := sampleTar(t, []sample{{"source/COPYING", tar.TypeReg, "", "license", 0o644}})

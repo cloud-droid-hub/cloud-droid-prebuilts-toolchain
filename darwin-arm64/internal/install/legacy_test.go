@@ -14,7 +14,7 @@ import (
 
 func TestLegacyMove(t *testing.T) {
 	spec, source := makeMany(t, 2)
-	base := t.TempDir()
+	base := mkTmp(t)
 	repo := filepath.Join(base, "toolchains", spec.Host)
 	if err := os.MkdirAll(filepath.Dir(repo), 0o755); err != nil {
 		t.Fatal(err)
@@ -58,7 +58,7 @@ func TestLegacyMove(t *testing.T) {
 
 func TestLegacyDupe(t *testing.T) {
 	spec, source := makeMany(t, 2)
-	base := t.TempDir()
+	base := mkTmp(t)
 	repo := filepath.Join(base, "toolchains", spec.Host)
 	if err := os.MkdirAll(filepath.Dir(repo), 0o755); err != nil {
 		t.Fatal(err)
@@ -102,7 +102,7 @@ func TestLegacyKeep(t *testing.T) {
 	for _, name := range []string{"extra", "bytes", "root", "link"} {
 		t.Run(name, func(t *testing.T) {
 			spec, source := makeMany(t, 2)
-			base := t.TempDir()
+			base := mkTmp(t)
 			repo := filepath.Join(base, "toolchains", spec.Host)
 			if err := os.MkdirAll(filepath.Dir(repo), 0o755); err != nil {
 				t.Fatal(err)
@@ -168,7 +168,7 @@ func TestLegacyKeep(t *testing.T) {
 
 func TestLegacyBusy(t *testing.T) {
 	spec, source := makeMany(t, 2)
-	base := t.TempDir()
+	base := mkTmp(t)
 	repo := filepath.Join(base, "toolchains", spec.Host)
 	if err := os.MkdirAll(filepath.Dir(repo), 0o755); err != nil {
 		t.Fatal(err)
@@ -223,7 +223,7 @@ func TestLegacyBusy(t *testing.T) {
 
 func TestLegacyPart(t *testing.T) {
 	spec, source := makeMany(t, 2)
-	base := t.TempDir()
+	base := mkTmp(t)
 	repo := filepath.Join(base, "toolchains", spec.Host)
 	if err := os.MkdirAll(filepath.Dir(repo), 0o755); err != nil {
 		t.Fatal(err)

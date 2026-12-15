@@ -15,7 +15,7 @@ type twinInfo struct {
 func (info twinInfo) Sys() any { return &syscall.Stat_t{Nlink: 2, Dev: 7, Ino: 99} }
 
 func TestCargoBin(t *testing.T) {
-	root := t.TempDir()
+	root := mkTmp(t)
 	release := filepath.Join(root, "target", "release")
 	alias := filepath.Join(release, "vhost-device-media")
 	twin := filepath.Join(release, "deps", "vhost_device_media-abc")

@@ -11,7 +11,7 @@ import (
 
 func gitSample(t *testing.T) string {
 	t.Helper()
-	src := t.TempDir()
+	src := mkTmp(t)
 	if err := os.WriteFile(filepath.Join(src, "source.txt"), []byte("tracked source\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -32,7 +32,7 @@ func gitSample(t *testing.T) string {
 
 func TestGitData(t *testing.T) {
 	src := gitSample(t)
-	work := t.TempDir()
+	work := mkTmp(t)
 	dest := filepath.Join(work, "copy")
 	if err := gitData(src, dest, work); err != nil {
 		t.Fatal(err)
@@ -59,7 +59,7 @@ func TestGitDirty(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(src, "source.txt"), []byte("changed source\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	dest := filepath.Join(work, "copy")
 	if err := gitData(src, dest, work); err != nil {
 		t.Fatalf("dirty source was rejected: %v", err)
@@ -71,7 +71,7 @@ func TestGitDirty(t *testing.T) {
 }
 
 func TestPlainTree(t *testing.T) {
-	src := t.TempDir()
+	src := mkTmp(t)
 	if err := os.MkdirAll(filepath.Join(src, "sub"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +84,7 @@ func TestPlainTree(t *testing.T) {
 	if workTree(src) {
 		t.Fatal("plain copy was reported as a Git work tree")
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	dest := filepath.Join(work, "copy")
 	if err := gitData(src, dest, work); err != nil {
 		t.Fatalf("plain copy was rejected: %v", err)
@@ -121,7 +121,7 @@ func TestPlainAlias(t *testing.T) {
 			t.Fatalf("Git preparation failed: %v %s", err, out)
 		}
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	want := filepath.Join(work, "git")
 	if err := gitData(src, want, work); err != nil {
 		t.Fatal(err)
@@ -151,7 +151,7 @@ func TestPlainAlias(t *testing.T) {
 
 // 纯复制源码中越出源码根的符号链接必须拒绝，且不产生输出。
 func TestPlainEscape(t *testing.T) {
-	root := t.TempDir()
+	root := mkTmp(t)
 	src := filepath.Join(root, "src")
 	if err := os.MkdirAll(src, 0o755); err != nil {
 		t.Fatal(err)
@@ -165,7 +165,7 @@ func TestPlainEscape(t *testing.T) {
 	if err := os.Symlink("../outside.txt", filepath.Join(src, "leak")); err != nil {
 		t.Fatal(err)
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	dest := filepath.Join(work, "copy")
 	err := gitData(src, dest, work)
 	if err == nil {
@@ -182,7 +182,7 @@ func TestGitHidden(t *testing.T) {
 	if out, err := exec.Command("git", "-C", src, "update-index", "--skip-worktree", "source.txt").CombinedOutput(); err != nil {
 		t.Fatalf("Git preparation failed: %v %s", err, out)
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	if err := gitData(src, filepath.Join(work, "copy"), work); err == nil {
 		t.Fatal("hidden source index flag was accepted")
 	}
@@ -198,7 +198,7 @@ func TestRawAlias(t *testing.T) {
 	if err := tree.readTar(bytes.NewReader(data), func(string) bool { return true }); err != nil {
 		t.Fatal(err)
 	}
-	dest := filepath.Join(t.TempDir(), "copy")
+	dest := filepath.Join(mkTmp(t), "copy")
 	if err := tree.emit(dest, ""); err != nil {
 		t.Fatal(err)
 	}
@@ -222,7 +222,7 @@ func TestGitSelect(t *testing.T) {
 			t.Fatalf("Git preparation failed: %v %s", err, out)
 		}
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	dest := filepath.Join(work, "copy")
 	if err := run([]string{"git", "--src", src, "--dest", dest, "--work", work, "--path", "source.txt"}); err != nil {
 		t.Fatal(err)
@@ -238,7 +238,7 @@ func TestGitSelect(t *testing.T) {
 
 func TestGitCheck(t *testing.T) {
 	src := gitSample(t)
-	work := t.TempDir()
+	work := mkTmp(t)
 	dest := filepath.Join(work, "copy")
 	if err := gitData(src, dest, work); err != nil {
 		t.Fatal(err)
@@ -262,7 +262,7 @@ func TestGitCheck(t *testing.T) {
 
 func TestGitPath(t *testing.T) {
 	src := gitSample(t)
-	work := t.TempDir()
+	work := mkTmp(t)
 	for _, name := range []string{"", ".", "..", "../source.txt", "/source.txt", "src/../source.txt", "*.txt"} {
 		dest := filepath.Join(work, "copy")
 		if err := gitSelect(src, dest, work, false, []string{name}); err == nil {
@@ -282,7 +282,7 @@ func TestGitEnv(t *testing.T) {
 	}
 	t.Setenv("GIT_DIR", filepath.Join(other, ".git"))
 	t.Setenv("GIT_WORK_TREE", other)
-	work := t.TempDir()
+	work := mkTmp(t)
 	dest := filepath.Join(work, "copy")
 	if err := gitData(src, dest, work); err != nil {
 		t.Fatal(err)

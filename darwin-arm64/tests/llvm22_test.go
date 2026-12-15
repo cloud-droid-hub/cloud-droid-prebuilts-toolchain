@@ -169,7 +169,7 @@ func TestLLVM22Build(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		dest := filepath.Join(t.TempDir(), "tools")
+		dest := filepath.Join(mkTmp(t), "tools")
 		if err := install.Run(context.Background(), filepath.Dir(work), dest, spec); err != nil {
 			t.Fatal(err)
 		}
@@ -190,7 +190,7 @@ func TestLLVM22Build(t *testing.T) {
 	for _, name := range []string{"clang", "clang++", "ld64.lld", "llvm-ar", "llvm-ranlib", "llvm-nm", "llvm-objdump", "llvm-objcopy", "llvm-strip"} {
 		llvm22File(t, root, filepath.Join(bin, name))
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	for _, probe := range []struct {
 		name string
 		tool string

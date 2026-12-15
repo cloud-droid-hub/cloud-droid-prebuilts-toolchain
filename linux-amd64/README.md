@@ -6,7 +6,7 @@ Go统一固定为`1.27.3`，默认安装到`go127/`。官方原包、大小、�
 
 本目录由`main`分支维护，发布Linux amd64使用的7个组件：Go 1.27.3、Temurin JDK 21.0.12.1+1、Ubuntu 26.04 LLVM 22.1.2、裁剪后的Android NDK r29 revision 29.0.14206865、Android SDK 37.0.0、GNU Bash 5.3.15(1)-release与CPython 3.14.8。需要Rust 1.97.1时请切换至`with-rust`分支或历史标签`v0.23.0`。
 
-JDK的`jdk21-build-v1`包为76693983字节、1卷，安装目录为`jdk21/`。完整上游包为207473347字节；保留完整运行模块与构建程序，移除`jmods/`、`man/`和`lib/src.zip`，保留JNI头文件及全部许可证。主仓`toolchains/jdk-trim/`负责固定输入、自动裁剪和字节重放核验。制品在macOSarm64生成和核验，本轮未在Linuxamd64执行。
+JDK的`jdk21-build-v1`包为76693983字节、1卷，安装目录为`jdk21/`。完整上游包为207473347字节；保留完整运行模块与构建程序，移除`jmods/`、`man/`和`lib/src.zip`，保留JNI头文件及全部许可证。主仓`toolchains/jdk-trim/`负责固定输入、自动裁剪和字节重放核验。制品在macOS arm64生成和核验，尚未在Linux amd64原生执行。
 
 LLVM 22归档内的`libedit2`与`libgnutls30t64`固定取自Ubuntu 24.04 LTS，使工具可在glibc 2.39及更新的amd64宿主运行；LLVM程序与其它随附运行库仍来自登记的Ubuntu 26.04软件包。归档同时携带登记的`libssl`与`libcrypto`，不依赖宿主OpenSSL的小版本补齐`libcurl`。
 
@@ -51,15 +51,15 @@ Linux脚本探针通过已打开的父目录定位脚本，使`ndk-build`能够�
 
 2026-09-16在Ubuntu24.04 amd64的NUC上，`TestScriptPeer`先因相邻资源路径错误退出1；修正后与`TestScriptSwap`、`TestProbeCancel`一同退出0。CLI、目录清单和工具选择包测试、`go vet ./...`退出0，使用登记Go1.26.8原生构建的候选程序完成安装及全部七个组件的`check`，退出0。证据保存在NUC主仓`build/ndk-probe-red-v2.log`、`build/ndk-probe-green-v4.log`、`build/ndk-probe-cli-test-v2.log`、`build/ndk-probe-vet.log`、`build/ndk-probe-candidate-install.log`和`build/ndk-probe-final-check.log`。
 
-测试目录链必须满足上述权限要求，本次测试进程使用`umask 022`和仓内独立临时目录。此前扩展回归因测试目录组可写而退出1，日志保留；完整安装测试中仍有会创建符号链接的历史用例，本次未执行。主仓正式入口的复验随组件引用同步继续进行，由[#6](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/6)跟踪。
+测试目录链必须满足上述权限要求，测试进程使用`umask 022`和仓内独立临时目录。此前扩展回归因测试目录组可写而退出1，日志保留；完整安装测试中仍有会创建符号链接的历史用例，未在原生宿主执行。主仓正式入口的复验随组件引用同步继续进行，由[#6](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/6)跟踪。
 
 ## LLVM22普通文件归档
 
-本轮归档保留LLVM22.1.2的35个工具入口、Clang resource、已有库与CMake元数据，以及全部28份许可证和来源说明。42个工具与库别名改为最终目标字节的普通文件，仅保留登记的`bin/ld.lld -> lld`；`bin/clang`原本就是普通文件。`LIBCLANG_PATH`继续使用真实目录`lib/cdh`。
+现行归档保留LLVM22.1.2的35个工具入口、Clang resource、已有库与CMake元数据，以及全部28份许可证和来源说明。42个工具与库别名改为最终目标字节的普通文件，仅保留登记的`bin/ld.lld -> lld`；`bin/clang`原本就是普通文件。`LIBCLANG_PATH`继续使用真实目录`lib/cdh`。
 
 外层LLVM与libclang库使用`DT_RPATH=$ORIGIN`，libclang需要`libLLVM.so.22.1`。此前普通文件候选缺少这个外层名称，以及LLVM所需的四个外层依赖名称。按既有库的实际依赖补入以下五份普通副本，不改原库字节或权限：
 
-NUC的Ubuntu24.04.4原始正式安装对照中，外层libclang与真实`lib/cdh`入口分别在新进程加载，均退出0；外层输入是已有符号链接，`ldd`显示其LLVM、ffi、edit、z3来自宿主。这个结果不支持“原包加载必然失败”的推断，也不证明普通文件布局可独立解析依赖。本次对照后不再执行该旧链接，新候选验收使用独立普通文件并核对全部ELF依赖来源。
+NUC的Ubuntu24.04.4原始正式安装对照中，外层libclang与真实`lib/cdh`入口分别在新进程加载，均退出0；外层输入是已有符号链接，`ldd`显示其LLVM、ffi、edit、z3来自宿主。这个结果不支持“原包加载必然失败”的推断，也不证明普通文件布局可独立解析依赖。对照后不再执行该旧链接，新候选验收使用独立普通文件并核对全部ELF依赖来源。
 
 | 归档内目标 | 归档内来源 | 字节数 |
 | --- | --- | ---: |

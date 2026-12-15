@@ -46,9 +46,9 @@ output/target/common/intermediates/trim-pack/trim-pack verify --component sdk37 
 
 Linux LLVM的DEB输入以[Ubuntu快照](https://snapshot.ubuntu.com/)的固定时间路径登记；快照缺少的已登记Z3和libpfm amd64包使用官方ports/archive地址，仍以固定摘要校验。amd64的libedit与GnuTLS使用登记的Ubuntu 24.04版本，其余为Ubuntu 26.04版本。原始输入可以离线保存；来源服务器不再提供某版本时不能换包后继续。
 
-Linux LLVM生成从固定源码编译原生patchelf，工作文件由工作根入口绑定到主仓`output/target/common/`。编译器来自绝对路径`CDH_TOOLCHAIN_ROOT/llvm22/bin/clang++`，须为LLVM22；链接使用同套LLD22。macOS使用出厂`xcrun`提供的SDK，C++、ABI与unwind来自登记LLVM；源码及子进程临时目录均绑定本轮工作根。patchelf对动态ELF文件逐项执行`--set-rpath`，内容为`$ORIGIN`加当前文件目录到`lib/cdh`的相对路径。arm64保留`DT_RUNPATH`；amd64使用`--force-rpath`保留`DT_RPATH`，其中libcrypto、libssl、libedit与GnuTLS的四个登记文件保留`DT_RUNPATH`。amd64的`lib/cdh/`下libLLVM、libclang和libclang-cpp三个登记文件先设置`$ORIGIN/cdh`，再设置最终`$ORIGIN`，同时重放现有包在`.dynstr`中留下的中间变换；其它ELF不增加该步骤。该过程可以在macOS生成两种Linux架构的归档，归档生成与Linux原生消费者运行分别验收。
+Linux LLVM生成从固定源码编译原生patchelf，工作文件由工作根入口绑定到主仓`output/target/common/`。编译器来自绝对路径`CDH_TOOLCHAIN_ROOT/llvm22/bin/clang++`，须为LLVM22；链接使用同套LLD22。macOS使用出厂`xcrun`提供的SDK，C++、ABI与unwind来自登记LLVM；源码及子进程临时目录均绑定当前工作根。patchelf对动态ELF文件逐项执行`--set-rpath`，内容为`$ORIGIN`加当前文件目录到`lib/cdh`的相对路径。arm64保留`DT_RUNPATH`；amd64使用`--force-rpath`保留`DT_RPATH`，其中libcrypto、libssl、libedit与GnuTLS的四个登记文件保留`DT_RUNPATH`。amd64的`lib/cdh/`下libLLVM、libclang和libclang-cpp三个登记文件先设置`$ORIGIN/cdh`，再设置最终`$ORIGIN`，同时重放现有包在`.dynstr`中留下的中间变换；其它ELF不增加该步骤。该过程可以在macOS生成两种Linux架构的归档，归档生成与Linux原生消费者运行分别验收。
 
-`lib/cdh/LICENSES/PACKAGES.md`保存现有组件的完整来源表及原制品构建信息，包括原Ubuntu patchelf版本和已有宿主检查范围。生成器保留这份内容，并在当前`report.json`中记录实际重放所用的上游patchelf 0.18.0变换；该来源表不充当本轮Linux原生运行证据。
+`lib/cdh/LICENSES/PACKAGES.md`保存现有组件的完整来源表及原制品构建信息，包括原Ubuntu patchelf版本和已有宿主检查范围。生成器保留这份内容，并在当前`report.json`中记录实际重放所用的上游patchelf 0.18.0变换；该来源表不充当Linux原生运行证据。
 
 NDK的根`NOTICE`与`NOTICE.toolchain`保持上游完整字节。Linux amd64不单独复制工具链内层`NOTICE`：该文件130424字节，SHA-256为`f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1`；其完整内容连续出现在799639字节的根`NOTICE.toolchain`中，从零计数的偏移为95918，根合集SHA-256为`789714a9076571c580cf531bdcebec776a4d889c12c3c1108adafc6e4338710a`。省略的是合集已完整覆盖的重复副本，内层文件与根合集并非相同文件。
 

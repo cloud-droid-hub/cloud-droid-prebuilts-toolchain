@@ -8,7 +8,7 @@ Go统一固定为`1.27.3`，默认安装到`go127/`。官方原包、大小、�
 
 JDK的`jdk21-build-v1`包为72392094字节、1卷，安装目录为`jdk21/`。完整上游包为200073404字节；保留完整运行模块与构建程序，移除`jmods/`、`man/`和`lib/src.zip`，保留JNI头文件及全部许可证。主仓`toolchains/jdk-trim/`负责固定输入、自动裁剪和字节重放核验。
 
-LLVM 22.1.8按本仓消费者裁剪并把非登记别名转换为普通文件后，为351706968字节、4卷；原归档为1479903744字节、16卷，压缩量减少76.2%。此前保留20个符号链接的裁剪包为195159848字节、3卷；本次把其中18个别名改为独立普通文件，压缩量增加156547120字节。版本、宿主架构和保留文件的原始字节不变。新归档名为`LLVM-22.1.8-macOS-ARM64-cdh.tar.xz`，包内根目录仍为`LLVM-22.1.8-macOS-ARM64`；完整SHA-256与每卷大小、摘要由`internal/catalog/catalog.go`登记。
+LLVM 22.1.8按本仓消费者裁剪并把非登记别名转换为普通文件后，为351706968字节、4卷；原归档为1479903744字节、16卷，压缩量减少76.2%。此前保留20个符号链接的裁剪包为195159848字节、3卷；其中18个别名已改为独立普通文件，压缩量增加156547120字节。版本、宿主架构和保留文件的原始字节不变。新归档名为`LLVM-22.1.8-macOS-ARM64-cdh.tar.xz`，包内根目录仍为`LLVM-22.1.8-macOS-ARM64`；完整SHA-256与每卷大小、摘要由`internal/catalog/catalog.go`登记。
 
 0.14.1的`sdk37/`归档曾提供Build Tools 37.0.0的`aapt2`、`aidl`、`zipalign`、`lib64/libc++.dylib`、`d8`、`apksigner`与两个jar，以及Platform `android-36` r2的`android.jar`与`optional/libbinder_ndk_cpp`头文件；原生程序与运行库以登记LLVM22的`llvm-lipo -thin arm64`从官方`build-tools_r37_macosx.zip`取arm64部分。该归档46441963字节、单卷，本机实际安装后用该组件与JDK 21完成AIDL、资源、DEX、对齐、签名与回读，见[Android SDK记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/8)与[第二版记录](https://github.com/cloud-droid-hub/cloud-droid-prebuilts-toolchain/issues/9)。
 

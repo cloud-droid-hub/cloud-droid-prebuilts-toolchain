@@ -37,7 +37,7 @@ func writeXZ(t *testing.T, name string, data []byte) {
 }
 
 func TestPackFiles(t *testing.T) {
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	input := filepath.Join(dir, "input.tar.xz")
 	heads := []tar.Header{
 		{Name: "llvm", Typeflag: tar.TypeDir, Mode: 0o755},
@@ -85,7 +85,7 @@ func TestPackFiles(t *testing.T) {
 }
 
 func TestPackKeeps(t *testing.T) {
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	mark := filepath.Join(dir, "keep.txt")
 	if err := os.WriteFile(mark, []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)

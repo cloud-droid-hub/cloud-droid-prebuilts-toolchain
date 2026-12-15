@@ -37,7 +37,7 @@ func TestBashScript(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	work := t.TempDir()
+	work := mkTmp(t)
 	script := filepath.Join(work, "probe.sh")
 	if err := os.WriteFile(script, []byte("#!/usr/bin/env bash\nset -euo pipefail\ndeclare -A values=([name]=ok)\nprintf '%s|%s|%s' \"${values[name]}\" \"$BASH_VERSION\" \"$1\"\n"), 0o755); err != nil {
 		t.Fatal(err)
@@ -55,7 +55,7 @@ func TestBashCold(t *testing.T) {
 		t.Fatal(err)
 	}
 	host := runtime.GOOS + "-" + runtime.GOARCH
-	work := t.TempDir()
+	work := mkTmp(t)
 	repo := "toolchains/" + host
 	for _, name := range []string{"toolchains/bash.sh", repo + "/bin/cdh-toolchain",
 		repo + "/payload/bash53/bash-5.3.15-" + host + ".tar.gz.part-000"} {
@@ -109,7 +109,7 @@ func TestBashDryRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	host := runtime.GOOS + "-" + runtime.GOARCH
-	work := t.TempDir()
+	work := mkTmp(t)
 	repo := "toolchains/" + host
 	for _, name := range []string{"toolchains/bash.sh", repo + "/bin/cdh-toolchain",
 		repo + "/payload/bash53/bash-5.3.15-" + host + ".tar.gz.part-000"} {

@@ -16,7 +16,7 @@ import (
 )
 
 func TestVerifySame(t *testing.T) {
-	name := filepath.Join(t.TempDir(), "same.tar.xz")
+	name := filepath.Join(mkTmp(t), "same.tar.xz")
 	writeXZ(t, name, testTar(t, []tar.Header{{Name: "llvm/LICENSE", Typeflag: tar.TypeReg, Mode: 0o644, Size: 4}}))
 	if err := verify(name, name, "llvm"); err == nil {
 		t.Fatal("the same input and output file was accepted")
@@ -44,7 +44,7 @@ func (i pathMeta) Sys() any {
 }
 
 func TestArcIdentity(t *testing.T) {
-	name := filepath.Join(t.TempDir(), "input.tar.xz")
+	name := filepath.Join(mkTmp(t), "input.tar.xz")
 	writeXZ(t, name, testTar(t, []tar.Header{{Name: "llvm/LICENSE", Typeflag: tar.TypeReg, Mode: 0o644, Size: 4}}))
 	prior := pathInfo
 	t.Cleanup(func() { pathInfo = prior })
@@ -109,7 +109,7 @@ func TestNativeGuard(t *testing.T) {
 		return []byte("process boundary reached"), nil
 	}
 	for _, foreign := range []bool{true, false} {
-		name := filepath.Join(t.TempDir(), "compiler")
+		name := filepath.Join(mkTmp(t), "compiler")
 		if err := os.WriteFile(name, hostImage(t, foreign), 0o755); err != nil {
 			t.Fatal(err)
 		}

@@ -45,7 +45,7 @@ func TestCLISelect(t *testing.T) {
 func TestCLIInstall(t *testing.T) {
 	t.Setenv("CDH_TOOLCHAIN_PROGRESS_INTERVAL", "1h")
 	spec, repo := makeCLISpec(t, 0)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
 	args := []string{"install", "--repo", repo, "--dest", dest}
@@ -61,7 +61,7 @@ func TestCLIInstall(t *testing.T) {
 func TestCLIError(t *testing.T) {
 	t.Setenv("CDH_TOOLCHAIN_PROGRESS_INTERVAL", "invalid")
 	spec, repo := makeCLISpec(t, 0)
-	dest := filepath.Join(t.TempDir(), "tools")
+	dest := filepath.Join(mkTmp(t), "tools")
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
 	args := []string{"install", "--repo", repo, "--dest", dest}
@@ -76,7 +76,7 @@ func TestCLIError(t *testing.T) {
 func TestCLISignal(t *testing.T) {
 	t.Setenv("CDH_TOOLCHAIN_PROGRESS_INTERVAL", "1ms")
 	spec, repo := makeCLISpec(t, 32<<20)
-	parent := t.TempDir()
+	parent := mkTmp(t)
 	dest := filepath.Join(parent, "tools")
 	ctx, stop := signalCtx()
 	defer stop()
@@ -161,7 +161,7 @@ func makeCLISpec(t *testing.T, size int) (catalog.Spec, string) {
 	if err := pack.Close(); err != nil {
 		t.Fatal(err)
 	}
-	repo := t.TempDir()
+	repo := mkTmp(t)
 	part := filepath.Join("payload", "cli.tar.gz.part-000")
 	partPath := filepath.Join(repo, part)
 	if err := os.MkdirAll(filepath.Dir(partPath), 0o755); err != nil {

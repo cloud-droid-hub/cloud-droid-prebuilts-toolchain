@@ -61,7 +61,7 @@ func TestLogStatus(t *testing.T) {
 }
 
 func TestSpecLog(t *testing.T) {
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	data := tarBytes(t, []tar.Header{{Name: "llvm/LICENSE", Typeflag: tar.TypeReg, Mode: 0o644}}, "license")
 	var packed bytes.Buffer
 	w, err := xz.NewWriter(&packed)
@@ -95,7 +95,7 @@ func TestProbeLog(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, after := range []int{0, 1} {
-		p := probeCmd{ctx: t.Context(), log: &badWriter{after: after}, env: os.Environ(), work: t.TempDir()}
+		p := probeCmd{ctx: t.Context(), log: &badWriter{after: after}, env: os.Environ(), work: mkTmp(t)}
 		_, err := p.run(program, "-test.run=^$")
 		if !errors.Is(err, io.ErrClosedPipe) {
 			t.Fatalf("command output failure after %d writes was lost: %v", after, err)
@@ -128,7 +128,7 @@ func TestMainLog(t *testing.T) {
 	for _, stream := range []string{"stdout", "stderr"} {
 		t.Run(stream, func(t *testing.T) {
 			cmd := exec.CommandContext(t.Context(), program, "-test.run=^TestMainLog$")
-			cmd.Env = append(os.Environ(), "CDH_LOG_MAIN="+stream, "CDH_LOG_PATH="+filepath.Join(t.TempDir(), "closed"))
+			cmd.Env = append(os.Environ(), "CDH_LOG_MAIN="+stream, "CDH_LOG_PATH="+filepath.Join(mkTmp(t), "closed"))
 			out, err := cmd.CombinedOutput()
 			var exit *exec.ExitError
 			if !errors.As(err, &exit) || exit.ExitCode() != 1 {

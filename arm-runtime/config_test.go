@@ -11,7 +11,7 @@ import (
 )
 
 func TestDriverArgs(t *testing.T) {
-	root := t.TempDir()
+	root := mkTmp(t)
 	llvm := filepath.Join(root, "native llvm")
 	if err := safeDir(filepath.Join(llvm, "bin")); err != nil {
 		t.Fatal(err)
@@ -51,7 +51,7 @@ func TestDriverArgs(t *testing.T) {
 }
 
 func TestNoReplace(t *testing.T) {
-	root := t.TempDir()
+	root := mkTmp(t)
 	dest := filepath.Join(root, "existing")
 	if err := os.Mkdir(dest, 0o755); err != nil {
 		t.Fatal(err)
@@ -70,7 +70,7 @@ func TestNoReplace(t *testing.T) {
 }
 
 func TestBadCopy(t *testing.T) {
-	file := filepath.Join(t.TempDir(), "data")
+	file := filepath.Join(mkTmp(t), "data")
 	if err := writeData(file, bytes.NewBufferString("bad"), 4, 0o644, sha256.Sum256([]byte("good"))); err == nil {
 		t.Fatal("mismatched content was accepted")
 	}

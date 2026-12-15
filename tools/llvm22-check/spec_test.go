@@ -33,7 +33,7 @@ func TestPartSets(t *testing.T) {
 		{"empty", nil, false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			dir := t.TempDir()
+			dir := mkTmp(t)
 			for _, name := range test.files {
 				if err := os.WriteFile(filepath.Join(dir, name), []byte("part"), 0o644); err != nil {
 					t.Fatal(err)
@@ -109,7 +109,7 @@ func TestInstaller(t *testing.T) {
 	if err != nil {
 		t.Skip(err)
 	}
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	payload := filepath.Join(dir, "payload")
 	if err := os.Mkdir(payload, 0o755); err != nil {
 		t.Fatal(err)

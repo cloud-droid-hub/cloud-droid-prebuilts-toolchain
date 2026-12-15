@@ -147,7 +147,7 @@ func TestFileKinds(t *testing.T) {
 }
 
 func TestNoOverwrite(t *testing.T) {
-	dir := t.TempDir()
+	dir := mkTmp(t)
 	name := filepath.Join(dir, "data")
 	f, err := newFile(name)
 	if err != nil {
