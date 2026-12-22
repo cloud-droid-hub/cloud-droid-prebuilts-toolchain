@@ -106,3 +106,31 @@ func TestPkgCfgReal(t *testing.T) {
 		t.Fatalf("unexpected pkg-config output:\n%s", out)
 	}
 }
+
+func TestPkgCfgQuote(t *testing.T) {
+	root := mkTmp(t)
+	llvm := filepath.Join(root, "llvm")
+	if err := safeDir(filepath.Join(llvm, "bin")); err != nil {
+		t.Fatal(err)
+	}
+	realPC := filepath.Join(root, "host $pc tool")
+	stub := "#!/bin/sh\nprintf 'quoted-ok:%s\\n' \"$*\"\n"
+	if err := writeText(realPC, stub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PKG_CONFIG_REAL", realPC)
+	dest := filepath.Join(root, "cross")
+	sysroot := filepath.Join(root, "sysroot")
+	if err := config(dest, llvm, sysroot); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(filepath.Join(dest, "bin", "pkg-config"), "--modversion", "glib-2.0")
+	cmd.Env = append(os.Environ(), "PKG_CONFIG_REAL=")
+	got, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("quoted pkg-config wrapper failed: %v\n%s", err, got)
+	}
+	if strings.TrimSpace(string(got)) != "quoted-ok:--modversion glib-2.0" {
+		t.Fatalf("unexpected quoted pkg-config output: %q", string(got))
+	}
+}

@@ -71,7 +71,8 @@ func config(dest, llvm, sysroot string) error {
 	pcReal := findPkgCfg(dest)
 	body := "#!/bin/sh\nset -eu\nunset PKG_CONFIG_PATH\nexport PKG_CONFIG_SYSROOT_DIR=" + shellQuote(sysroot) +
 		"\nexport PKG_CONFIG_LIBDIR=" + shellQuote(pcdirs) +
-		"\npc=\"${PKG_CONFIG_REAL:-" + pcReal + "}\"\n" +
+		"\npc_def=" + shellQuote(pcReal) +
+		"\npc=\"${PKG_CONFIG_REAL:-$pc_def}\"\n" +
 		"if [ -z \"$pc\" ] || [ ! -x \"$pc\" ]; then\n" +
 		"  for cand in /opt/homebrew/bin/pkg-config /usr/local/bin/pkg-config /usr/bin/pkg-config; do\n" +
 		"    if [ -x \"$cand\" ]; then pc=\"$cand\"; break; fi\n" +

@@ -211,7 +211,7 @@ func sysrootRun(opt sysOpt) error {
 }
 
 func lockSys(lockPath string) (func() error, error) {
-	f, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0o644)
+	f, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR|unix.O_NOFOLLOW, 0o644)
 	if err != nil {
 		return nil, fmt.Errorf("open sysroot lock %s: %w", lockPath, err)
 	}

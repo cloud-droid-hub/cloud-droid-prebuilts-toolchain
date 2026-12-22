@@ -276,3 +276,49 @@ func TestVerCmp(t *testing.T) {
 		t.Fatalf("older suite downgraded package version to %q", idx.pkgs["foo"].ver)
 	}
 }
+
+func TestLockNoSym(t *testing.T) {
+	root := mkTmp(t)
+	target := filepath.Join(root, "real.lock")
+	if err := os.WriteFile(target, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, "sym.lock")
+	if err := os.Symlink(target, link); err != nil {
+		t.Fatal(err)
+	}
+	if unlock, err := lockSys(link); err == nil {
+		_ = unlock()
+		t.Fatal("lockSys followed symlink")
+	}
+}
+
+func TestDropNetfDup(t *testing.T) {
+	tree := &tarTree{
+		items: map[string]tarItem{
+			"usr/include/linux/netfilter/xt_CONNMARK.h": {kind: tar.TypeReg},
+			"usr/include/linux/netfilter/xt_connmark.h": {kind: tar.TypeReg},
+			"usr/include/linux/netfilter/xt_Foo.h":      {kind: tar.TypeReg},
+			"usr/include/linux/netfilter/xt_FOO.h":      {kind: tar.TypeReg},
+		},
+	}
+	dropNetfDup(tree)
+	if _, ok := tree.items["usr/include/linux/netfilter/xt_connmark.h"]; !ok {
+		t.Fatal("lowercase netfilter header dropped")
+	}
+	if _, ok := tree.items["usr/include/linux/netfilter/xt_CONNMARK.h"]; ok {
+		t.Fatal("uppercase colliding netfilter header kept")
+	}
+	kept := 0
+	for _, k := range []string{"usr/include/linux/netfilter/xt_FOO.h", "usr/include/linux/netfilter/xt_Foo.h"} {
+		if _, ok := tree.items[k]; ok {
+			kept++
+		}
+	}
+	if kept != 1 {
+		t.Fatalf("uppercase-only collision kept %d entries, want 1", kept)
+	}
+	if _, ok := tree.items["usr/include/linux/netfilter/xt_FOO.h"]; !ok {
+		t.Fatal("deterministic sorted winner xt_FOO.h missing")
+	}
+}

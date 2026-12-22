@@ -91,8 +91,16 @@ func dropNetfDup(tree *tarTree) {
 		if len(names) < 2 {
 			continue
 		}
+		sort.Strings(names)
+		keep := names[0]
 		for _, name := range names {
-			if name != low {
+			if name == low {
+				keep = name
+				break
+			}
+		}
+		for _, name := range names {
+			if name != keep {
 				delete(tree.items, name)
 			}
 		}
