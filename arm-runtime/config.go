@@ -3,12 +3,35 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 )
 
 func shellQuote(value string) string {
 	return "'" + strings.ReplaceAll(value, "'", "'\"'\"'") + "'"
+}
+
+func findPkgCfg(dest string) string {
+	self := filepath.Join(dest, "bin", "pkg-config")
+	if v := strings.TrimSpace(os.Getenv("PKG_CONFIG_REAL")); v != "" && v != self {
+		return v
+	}
+	if p, err := exec.LookPath("pkg-config"); err == nil {
+		if abs, err := filepath.Abs(p); err == nil && abs != self {
+			return abs
+		}
+	}
+	for _, cand := range []string{
+		"/opt/homebrew/bin/pkg-config",
+		"/usr/local/bin/pkg-config",
+		"/usr/bin/pkg-config",
+	} {
+		if info, err := os.Stat(cand); err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0o111 != 0 {
+			return cand
+		}
+	}
+	return ""
 }
 
 func config(dest, llvm, sysroot string) error {
@@ -45,8 +68,20 @@ func config(dest, llvm, sysroot string) error {
 		sysroot + "/usr/lib/aarch64-linux-gnu/pkgconfig",
 		sysroot + "/usr/share/pkgconfig",
 	}, ":")
+	pcReal := findPkgCfg(dest)
 	body := "#!/bin/sh\nset -eu\nunset PKG_CONFIG_PATH\nexport PKG_CONFIG_SYSROOT_DIR=" + shellQuote(sysroot) +
-		"\nexport PKG_CONFIG_LIBDIR=" + shellQuote(pcdirs) + "\nexec /usr/bin/pkg-config \"$@\"\n"
+		"\nexport PKG_CONFIG_LIBDIR=" + shellQuote(pcdirs) +
+		"\npc=\"${PKG_CONFIG_REAL:-" + pcReal + "}\"\n" +
+		"if [ -z \"$pc\" ] || [ ! -x \"$pc\" ]; then\n" +
+		"  for cand in /opt/homebrew/bin/pkg-config /usr/local/bin/pkg-config /usr/bin/pkg-config; do\n" +
+		"    if [ -x \"$cand\" ]; then pc=\"$cand\"; break; fi\n" +
+		"  done\n" +
+		"fi\n" +
+		"if [ -z \"$pc\" ] || [ ! -x \"$pc\" ]; then\n" +
+		"  echo 'missing host pkg-config' >&2\n" +
+		"  exit 127\n" +
+		"fi\n" +
+		"exec \"$pc\" \"$@\"\n"
 	if err := writeText(filepath.Join(stage, "bin", "pkg-config"), body, 0o755); err != nil {
 		return err
 	}

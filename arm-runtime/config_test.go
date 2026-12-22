@@ -75,3 +75,34 @@ func TestBadCopy(t *testing.T) {
 		t.Fatal("mismatched content was accepted")
 	}
 }
+
+func TestPkgCfgReal(t *testing.T) {
+	root := mkTmp(t)
+	llvm := filepath.Join(root, "llvm")
+	if err := safeDir(filepath.Join(llvm, "bin")); err != nil {
+		t.Fatal(err)
+	}
+	realPC := filepath.Join(root, "host-pkg-config")
+	stub := "#!/bin/sh\nprintf 'sys=%s\\nlib=%s\\npath=%s\\nargs=%s\\n' \"$PKG_CONFIG_SYSROOT_DIR\" \"$PKG_CONFIG_LIBDIR\" \"${PKG_CONFIG_PATH:-}\" \"$*\"\n"
+	if err := writeText(realPC, stub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PKG_CONFIG_REAL", realPC)
+	dest := filepath.Join(root, "cross")
+	sysroot := filepath.Join(root, "sysroot")
+	if err := config(dest, llvm, sysroot); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(filepath.Join(dest, "bin", "pkg-config"), "--libs", "glib-2.0")
+	cmd.Env = append(os.Environ(), "PKG_CONFIG_PATH=/should/be/unset")
+	got, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("pkg-config wrapper failed: %v\n%s", err, got)
+	}
+	out := string(got)
+	if !strings.Contains(out, "sys="+sysroot+"\n") ||
+		!strings.Contains(out, "path=\n") ||
+		!strings.Contains(out, "args=--libs glib-2.0\n") {
+		t.Fatalf("unexpected pkg-config output:\n%s", out)
+	}
+}

@@ -15,7 +15,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: arm-runtime rust|debs|config|source|git|git-check|git-refresh|git-set|git-set-check|git-set-refresh|cargo-bin [options]")
+		return fmt.Errorf("usage: arm-runtime rust|debs|sysroot|config|source|git|git-check|git-refresh|git-set|git-set-check|git-set-refresh|cargo-bin [options]")
 	}
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	src := flags.String("src", "", "registered ARM Rust repository or downloaded .deb directory")
@@ -24,6 +24,10 @@ func run(args []string) error {
 	llvm := flags.String("llvm", "", "native LLVM 22 installation for config")
 	sysroot := flags.String("sysroot", "", "ARM GNU sysroot for config")
 	sum := flags.String("sha256", "", "registered source archive SHA-256")
+	mirror := flags.String("mirror", "", "Ubuntu ports mirror base URL for sysroot")
+	cache := flags.String("cache", "", "cache directory for sysroot index and .deb files")
+	suite := flags.String("suite", defSuite, "Ubuntu suite codename for sysroot")
+	force := flags.Bool("force", false, "rebuild sysroot even when cached digest matches")
 	var paths []string
 	var repos []string
 	flags.Func("repo", "Git source set member as prefix=directory; may be repeated", func(value string) error {
@@ -58,6 +62,14 @@ func run(args []string) error {
 			return fmt.Errorf("debs requires --src")
 		}
 		return debData(*src, *dest, "")
+	case "sysroot":
+		return sysrootRun(sysOpt{
+			dest:   *dest,
+			mirror: *mirror,
+			cache:  *cache,
+			suite:  *suite,
+			force:  *force,
+		})
 	case "config":
 		return config(*dest, *llvm, *sysroot)
 	case "source":
